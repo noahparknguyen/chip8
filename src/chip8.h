@@ -91,6 +91,7 @@ void chip8_tick(struct chip8 *c);
 // call returns that error.
 enum chip8_error chip8_step(struct chip8 *c);
 
+// Returns the quirk settings of a platform.
 struct chip8_quirks chip8_quirks_for(enum chip8_platform platform);
 
 #endif

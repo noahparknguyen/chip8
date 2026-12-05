@@ -5,7 +5,7 @@ Every resource used in the development of this project.
 ## CHIP-8
 
 - **[Guide to making a CHIP-8 emulator](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/)** by Tobias V. I. Langhoff. A high-level guide to building an emulator, without code.
-- **[Cowgod's Chip-8 Technical Reference](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM)** by Thomas P. Greene. Reference for the memory layout, registers and instruction set.
+- **[Cowgod's Chip-8 Technical Reference](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM)** by Thomas P. Greene. Reference for the memory layout, registers and instruction set, and the mnemonics used by the disassembler.
 - **[CHIP-8 Variant Opcode Table](https://chip8.gulrak.net/)** compiled by Steffen "Gulrak" Schümann. Instruction behaviour compared across CHIP-8 and its variants.
 - **[Chip-8 on the COSMAC VIP](https://www.laurencescotford.net/2020/07/25/chip-8-on-the-cosmac-vip-index/)** by Laurence Scotford. Analysis of the original COSMAC VIP interpreter.
 - **[CHIP-8 extensions and compatibility](https://chip-8.github.io/extensions/)** on the CHIP-8 community site. Instruction behaviour of CHIP-8 and its extensions.

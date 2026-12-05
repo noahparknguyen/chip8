@@ -1,7 +1,6 @@
 #include "chip8.h"
 #include "opcode.h"
 
-#include <assert.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -172,14 +171,12 @@ static void op_8xye(struct chip8 *c, struct opcode o) {
   c->registers[0xF] = shifted_out;
 }
 
-// 9XY0: Skip the next instruction if VX does not equal VY.
 static void op_9xy0(struct chip8 *c, struct opcode o) {
   if (c->registers[o.x] != c->registers[o.y]) {
     skip_next(c);
   }
 }
 
-// ANNN: Set I to NNN.
 static void op_annn(struct chip8 *c, struct opcode o) { c->i = o.nnn; }
 
 // BNNN: Jump to NNN plus V0. The jump_vx quirk adds VX instead, where X is the
@@ -189,7 +186,6 @@ static void op_bnnn(struct chip8 *c, struct opcode o) {
   c->pc = (o.nnn + value) & ADDRESS_MASK;
 }
 
-// CXNN: Set VX to a random number AND NN.
 static void op_cxnn(struct chip8 *c, struct opcode o) {
   c->registers[o.x] = random_byte(c) & o.nn;
 }
@@ -235,21 +231,20 @@ static void op_dxyn(struct chip8 *c, struct opcode o) {
   c->frame_started = false;
 }
 
-// EX9E: Skip the next instruction if the key in VX is pressed.
+// EX9E and EXA1 use only the low 4 bits of VX, so a value above 0xF stays
+// inside keys.
 static void op_ex9e(struct chip8 *c, struct opcode o) {
   if (c->keys[c->registers[o.x] & 0xF]) {
     skip_next(c);
   }
 }
 
-// EXA1: Skip the next instruction if the key in VX is not pressed.
 static void op_exa1(struct chip8 *c, struct opcode o) {
   if (!c->keys[c->registers[o.x] & 0xF]) {
     skip_next(c);
   }
 }
 
-// FX07: Set VX to the delay timer.
 static void op_fx07(struct chip8 *c, struct opcode o) {
   c->registers[o.x] = c->delay_timer;
 }
@@ -279,17 +274,14 @@ static void op_fx0a(struct chip8 *c, struct opcode o) {
   c->waiting_for_release = false;
 }
 
-// FX15: Set the delay timer to VX.
 static void op_fx15(struct chip8 *c, struct opcode o) {
   c->delay_timer = c->registers[o.x];
 }
 
-// FX18: Set the sound timer to VX.
 static void op_fx18(struct chip8 *c, struct opcode o) {
   c->sound_timer = c->registers[o.x];
 }
 
-// FX1E: Add VX to I.
 static void op_fx1e(struct chip8 *c, struct opcode o) {
   c->i = (c->i + c->registers[o.x]) & ADDRESS_MASK;
 }
