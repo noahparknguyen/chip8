@@ -195,6 +195,10 @@ static void op_cxnn(struct chip8 *c, struct opcode o) {
 // a lit pixel is turned off. The clipping quirk cuts sprites off at the screen
 // edge; otherwise they wrap. The display_wait quirk waits for the next frame.
 static void op_dxyn(struct chip8 *c, struct opcode o) {
+  if (c->quirks.display_wait && !c->frame_started) {
+    repeat_instruction(c);
+    return;
+  }
   uint8_t x = c->registers[o.x] % CHIP8_SCREEN_WIDTH;
   uint8_t y = c->registers[o.y] % CHIP8_SCREEN_HEIGHT;
   c->registers[0xF] = 0;
@@ -225,6 +229,7 @@ static void op_dxyn(struct chip8 *c, struct opcode o) {
       *pixel = !*pixel;
     }
   }
+  c->frame_started = false;
 }
 
 // EX9E: Skip the next instruction if the key in VX is pressed.
@@ -548,11 +553,31 @@ void chip8_init(struct chip8 *c) {
   c->quirks = chip8_quirks_for(CHIP8_PLATFORM_COSMAC_VIP);
 }
 
+enum chip8_error chip8_load_rom(struct chip8 *c, const uint8_t *rom,
+                                size_t size) {
+  if (size > CHIP8_MEMORY_SIZE - PROGRAM_START) {
+    c->error = CHIP8_ERROR_ROM_TOO_LARGE;
+    return c->error;
+  }
+  memcpy(&c->memory[PROGRAM_START], rom, size);
+  return CHIP8_OK;
+}
+
 void chip8_set_key(struct chip8 *c, uint8_t key, bool pressed) {
   if (key >= CHIP8_KEY_COUNT) {
     return;
   }
   c->keys[key] = pressed;
+}
+
+void chip8_tick(struct chip8 *c) {
+  if (c->delay_timer > 0) {
+    c->delay_timer--;
+  }
+  if (c->sound_timer > 0) {
+    c->sound_timer--;
+  }
+  c->frame_started = true;
 }
 
 enum chip8_error chip8_step(struct chip8 *c) {

@@ -2,6 +2,7 @@
 #define CHIP8_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #define CHIP8_MEMORY_SIZE 4096
@@ -59,16 +60,26 @@ struct chip8 {
   bool waiting_for_release;
   uint8_t waiting_key;
 
-  struct chip8_quirks quirks;
+  bool frame_started;
 
+  struct chip8_quirks quirks;
   enum chip8_error error;
 };
 
 // Applies the COSMAC VIP preset. Set c->quirks afterwards to change it.
 void chip8_init(struct chip8 *c);
 
+// Copies a ROM to 0x200. Call it after chip8_init, which clears memory. A ROM
+// larger than 3584 bytes is not loaded and halts the machine.
+enum chip8_error chip8_load_rom(struct chip8 *c, const uint8_t *rom,
+                                size_t size);
+
 // Keys outside 0x0 to 0xF are ignored.
 void chip8_set_key(struct chip8 *c, uint8_t key, bool pressed);
+
+// Counts the delay and sound timers down by one and marks the start of a
+// new frame. Call it once per 60 Hz frame from the frontend.
+void chip8_tick(struct chip8 *c);
 
 // Runs one instruction. Once an error is set, the machine halts and every
 // call returns that error.
