@@ -394,7 +394,7 @@ select:focus-visible,
 }
 
 /* Larger windows: the whole dashboard on one screen, as a board 76em
-   wide and 58.75em tall. Every length inside it is in em, so its font
+   wide and 53.25em tall. Every length inside it is in em, so its font
    size scales the board and all of its tiles together, and no tile
    changes shape. The font size is the largest that fits the window,
    kept between 12px and 18px (0.75rem and 1.125rem). The + 1 in each
@@ -403,10 +403,10 @@ select:focus-visible,
    Below 12px the text would be too small to read, so the window keeps
    the one-column layout from the top of this file. Media queries
    cannot read custom properties, so the limits are written out:
-   (76 + 1) * 0.75 = 57.75em wide, and (58.75 + 1) * 0.75 = 44.8125em
+   (76 + 1) * 0.75 = 57.75em wide, and (53.25 + 1) * 0.75 = 40.6875em
    tall.
    In media queries, em is the browser's default font size. */
-@media (width >= 57.75em) and (height >= 44.8125em) {
+@media (width >= 57.75em) and (height >= 40.6875em) {
     body {
         display: grid;
         place-content: center;
@@ -415,20 +415,19 @@ select:focus-visible,
 
     .layout {
         --board-width: 76;
-        /* Just taller than the tiles need, so the bottom row is as short
-           as the stack's 16 slots allow. */
-        --board-height: 58.75;
+        /* Just taller than the bottom row needs for the stack's 16 slots
+           and for the longest game text in the list. */
+        --board-height: 53.25;
 
         /* The keypad column is narrow enough that four rows of square
-           keys are no taller than the stack. CPU and stack share the
-           rest. */
-        grid-template-columns: 1fr 1fr 12.2em var(--side-width);
-        grid-template-rows: auto auto minmax(0, 1fr) auto;
+           keys are no taller than the stack. CPU and stack are as wide
+           as their contents, and the game text takes the rest. */
+        grid-template-columns: auto auto 12.2em 1fr var(--side-width);
+        grid-template-rows: auto auto minmax(0, 1fr);
         grid-template-areas:
-            "display display display instructions"
-            "controls controls controls instructions"
-            "cpu stack keypad memory"
-            "game game game memory";
+            "display display display display instructions"
+            "controls controls controls controls instructions"
+            "cpu stack keypad game memory";
         width: calc(var(--board-width) * 1em);
         height: calc(var(--board-height) * 1em);
         font-size: clamp(
@@ -451,17 +450,5 @@ select:focus-visible,
        needs to be. The space beside it is the colour of unlit pixels. */
     #screen {
         max-width: 56em;
-    }
-
-    /* Two lines of game text, however long the description, so the
-       tiles above never shrink. Longer text scrolls inside the tile. */
-    .game .tile-body {
-        flex: none;
-        height: 2lh;
-        /* A scrolling box draws its text through its own padding, so a
-           third line would show there. A margin keeps the same space
-           outside it. */
-        margin-block: 0.5em;
-        padding-block: 0;
     }
 }
