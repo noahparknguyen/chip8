@@ -189,54 +189,57 @@
 
             <section class="tile keypad" aria-labelledby="keypad-title">
                 <h2 id="keypad-title">Keypad</h2>
+                <!-- Each key is named by its CHIP-8 key. The small letter is the
+                     keyboard key that also presses it, which aria-keyshortcuts
+                     gives to screen readers instead. -->
                 <div class="tile-body">
-                    <button type="button" data-key="1">
-                        1<small>1</small>
+                    <button type="button" data-key="1" aria-keyshortcuts="1">
+                        1<small aria-hidden="true">1</small>
                     </button>
-                    <button type="button" data-key="2">
-                        2<small>2</small>
+                    <button type="button" data-key="2" aria-keyshortcuts="2">
+                        2<small aria-hidden="true">2</small>
                     </button>
-                    <button type="button" data-key="3">
-                        3<small>3</small>
+                    <button type="button" data-key="3" aria-keyshortcuts="3">
+                        3<small aria-hidden="true">3</small>
                     </button>
-                    <button type="button" data-key="C">
-                        C<small>4</small>
+                    <button type="button" data-key="C" aria-keyshortcuts="4">
+                        C<small aria-hidden="true">4</small>
                     </button>
-                    <button type="button" data-key="4">
-                        4<small>Q</small>
+                    <button type="button" data-key="4" aria-keyshortcuts="Q">
+                        4<small aria-hidden="true">Q</small>
                     </button>
-                    <button type="button" data-key="5">
-                        5<small>W</small>
+                    <button type="button" data-key="5" aria-keyshortcuts="W">
+                        5<small aria-hidden="true">W</small>
                     </button>
-                    <button type="button" data-key="6">
-                        6<small>E</small>
+                    <button type="button" data-key="6" aria-keyshortcuts="E">
+                        6<small aria-hidden="true">E</small>
                     </button>
-                    <button type="button" data-key="D">
-                        D<small>R</small>
+                    <button type="button" data-key="D" aria-keyshortcuts="R">
+                        D<small aria-hidden="true">R</small>
                     </button>
-                    <button type="button" data-key="7">
-                        7<small>A</small>
+                    <button type="button" data-key="7" aria-keyshortcuts="A">
+                        7<small aria-hidden="true">A</small>
                     </button>
-                    <button type="button" data-key="8">
-                        8<small>S</small>
+                    <button type="button" data-key="8" aria-keyshortcuts="S">
+                        8<small aria-hidden="true">S</small>
                     </button>
-                    <button type="button" data-key="9">
-                        9<small>D</small>
+                    <button type="button" data-key="9" aria-keyshortcuts="D">
+                        9<small aria-hidden="true">D</small>
                     </button>
-                    <button type="button" data-key="E">
-                        E<small>F</small>
+                    <button type="button" data-key="E" aria-keyshortcuts="F">
+                        E<small aria-hidden="true">F</small>
                     </button>
-                    <button type="button" data-key="A">
-                        A<small>Z</small>
+                    <button type="button" data-key="A" aria-keyshortcuts="Z">
+                        A<small aria-hidden="true">Z</small>
                     </button>
-                    <button type="button" data-key="0">
-                        0<small>X</small>
+                    <button type="button" data-key="0" aria-keyshortcuts="X">
+                        0<small aria-hidden="true">X</small>
                     </button>
-                    <button type="button" data-key="B">
-                        B<small>C</small>
+                    <button type="button" data-key="B" aria-keyshortcuts="C">
+                        B<small aria-hidden="true">C</small>
                     </button>
-                    <button type="button" data-key="F">
-                        F<small>V</small>
+                    <button type="button" data-key="F" aria-keyshortcuts="V">
+                        F<small aria-hidden="true">V</small>
                     </button>
                 </div>
             </section>
