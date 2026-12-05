@@ -50,7 +50,7 @@ body {
     background: var(--page);
     color: var(--text);
     font:
-        0.875rem / 1.4 Inconsolata,
+        1rem / 1.4 Inconsolata,
         monospace;
 }
 
@@ -208,6 +208,16 @@ select:focus-visible,
     cursor: pointer;
 }
 
+/* Each symbol comes from whichever font on the system has it, so their
+   sizes differ. A fixed width, and a line height that keeps the button
+   shorter than the lists beside it, stop the controls from moving when
+   play turns into pause. The buttons still stretch to the row. */
+.icon {
+    width: 2em;
+    padding-inline: 0;
+    line-height: 1;
+}
+
 /* Pushes the quirk list to the right end of the controls. */
 .spacer {
     flex: 1;
@@ -288,15 +298,38 @@ select:focus-visible,
     margin-top: 0.25em;
 }
 
+/* Errors sit at the right end of the display's title bar, so they never
+   take space from the tiles. The padding matches the title's. */
+.display {
+    position: relative;
+}
+
 #status {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.25em 0.5em;
     color: var(--accent);
 }
 
+/* fitInstructionRows in main.js makes only the rows that fit, so
+   nothing needs to scroll. The space left over is split above and
+   below the rows. */
+.instructions .tile-body {
+    display: grid;
+    align-content: center;
+    overflow: hidden;
+}
+
+/* Slightly tighter than the rest of the page, so the board fits 24
+   rows instead of 23. */
 .instructions ol {
     margin: 0;
     padding: 0;
     list-style: none;
     white-space: pre;
+    line-height: 1.35;
 }
 
 #memory {
@@ -343,7 +376,7 @@ select:focus-visible,
 }
 
 /* Larger windows: the whole dashboard on one screen, as a board 74em
-   wide and 57.5em tall. Every length inside it is in em, so its font
+   wide and 58.5em tall. Every length inside it is in em, so its font
    size scales the board and all of its tiles together, and no tile
    changes shape. The font size is the largest that fits the window,
    kept between 12px and 18px (0.75rem and 1.125rem). The + 1 in each
@@ -352,10 +385,10 @@ select:focus-visible,
    Below 12px the text would be too small to read, so the window keeps
    the one-column layout from the top of this file. Media queries
    cannot read custom properties, so the limits are written out:
-   (74 + 1) * 0.75 = 56.25em wide, and (57.5 + 1) * 0.75 = 43.875em
+   (74 + 1) * 0.75 = 56.25em wide, and (58.5 + 1) * 0.75 = 44.625em
    tall.
    In media queries, em is the browser's default font size. */
-@media (width >= 56.25em) and (height >= 43.875em) {
+@media (width >= 56.25em) and (height >= 44.625em) {
     body {
         display: grid;
         place-content: center;
@@ -366,7 +399,7 @@ select:focus-visible,
         --board-width: 74;
         /* Just taller than the tiles need, so the bottom row is as short
            as the stack's 16 slots allow. */
-        --board-height: 57.5;
+        --board-height: 58.5;
 
         /* The keypad column is narrow enough that four rows of square
            keys are no taller than the stack. CPU and stack share the
@@ -393,5 +426,12 @@ select:focus-visible,
     .instructions,
     .memory {
         height: auto;
+    }
+
+    /* Two lines of game text, however long the description, so the
+       tiles above never shrink. Longer text scrolls inside the tile. */
+    .game .tile-body {
+        flex: none;
+        height: calc(2lh + 1em);
     }
 }

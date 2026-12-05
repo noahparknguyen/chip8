@@ -33,6 +33,8 @@
 
             <section class="tile display" aria-labelledby="display-title">
                 <h2 id="display-title">CHIP-8</h2>
+                <!-- Errors, shown at the right end of the title bar. -->
+                <p id="status" aria-live="polite"></p>
                 <div class="tile-body">
                     <canvas
                         id="screen"
@@ -57,6 +59,7 @@
                          emoji. -->
                     <button
                         id="run"
+                        class="icon"
                         type="button"
                         aria-label="Pause"
                         title="Pause"
@@ -66,6 +69,7 @@
                     </button>
                     <button
                         id="step-back"
+                        class="icon"
                         type="button"
                         aria-label="Step back"
                         title="Step back"
@@ -75,6 +79,7 @@
                     </button>
                     <button
                         id="step"
+                        class="icon"
                         type="button"
                         aria-label="Step"
                         title="Step"
@@ -84,6 +89,7 @@
                     </button>
                     <button
                         id="reset"
+                        class="icon"
                         type="button"
                         aria-label="Reset"
                         title="Reset"
@@ -94,7 +100,7 @@
                     <span class="spacer"></span>
                     <!-- The values match enum chip8_platform. -->
                     <select id="quirks" aria-label="Quirks">
-                        <option value="game" hidden>Game settings</option>
+                        <option value="game" hidden>Game's quirks</option>
                         <option value="0">COSMAC VIP</option>
                         <option value="1">SUPER-CHIP (modern)</option>
                         <option value="2">SUPER-CHIP (legacy)</option>
@@ -226,7 +232,6 @@
                 <div class="tile-body">
                     <p id="about">Choose a game or open a ROM.</p>
                     <p id="game-controls"></p>
-                    <p id="status" aria-live="polite"></p>
                 </div>
             </section>
 

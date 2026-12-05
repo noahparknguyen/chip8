@@ -16,8 +16,7 @@ const FADE_SECONDS = 0.005;
 
 // How many instructions step back can undo.
 const HISTORY_LENGTH = 1024;
-// The instruction tile shows a window of rows around PC.
-const INSTRUCTION_ROWS = 32;
+// When the instruction rows move to follow PC, this many stay above it.
 const ROWS_BEFORE_PC = 6;
 const BYTES_PER_MEMORY_ROW = 8;
 
@@ -116,18 +115,18 @@ for (const button of document.querySelectorAll(".keypad button")) {
     keyButtons[parseInt(button.dataset.key, 16)] = button;
 }
 
-// The rows of the stack, instruction and memory tiles are made once.
-// Each frame only changes their text.
+// The rows of the stack and memory tiles are made once. Each frame only
+// changes their text.
 function makeRows(list, count, tag = "li") {
     return [...Array(count)].map(() =>
         list.appendChild(document.createElement(tag)),
     );
 }
 const stackRows = makeRows(document.getElementById("stack"), 16);
-const instructionRows = makeRows(
-    document.getElementById("instructions"),
-    INSTRUCTION_ROWS,
-);
+
+// The instruction rows are made to fit their tile, by fitInstructionRows.
+const instructionList = document.getElementById("instructions");
+const instructionRows = [];
 
 // One span per byte, so a frame only rewrites the bytes that changed.
 const memoryBytes = [];
@@ -144,13 +143,31 @@ for (let row = 0; row < MEMORY_SIZE; row += BYTES_PER_MEMORY_ROW) {
 }
 const shownBytes = new Int16Array(MEMORY_SIZE).fill(-1);
 
+// Scrolls the memory tile so the row holding an address is at the top.
+function scrollMemoryTo(address) {
+    const scroller = memoryTile.parentElement;
+    const row = memoryBytes[address].parentElement;
+    scroller.scrollTop +=
+        row.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+}
+
 // Programs start at 0x200, so the memory tile opens there instead of
 // at the empty space before it.
 function showProgramStart() {
-    const scroller = memoryTile.parentElement;
-    const row = memoryBytes[0x200].parentElement;
-    scroller.scrollTop +=
-        row.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scrollMemoryTo(0x200);
+}
+
+// While running, the memory tile keeps the bytes at I in view: the data
+// the program reads, writes and draws. The instruction tile already
+// shows the bytes at PC. When paused, it stays where it is, so it can be
+// scrolled.
+function followIndex() {
+    const scroller = memoryTile.parentElement.getBoundingClientRect();
+    const row = memoryBytes[indexRegister[0]].parentElement;
+    const { top, bottom } = row.getBoundingClientRect();
+    if (top < scroller.top || bottom > scroller.bottom) {
+        scrollMemoryTo(indexRegister[0]);
+    }
 }
 
 let markedBytes = [];
@@ -249,8 +266,8 @@ function setBeep(on) {
 
 // --- Running ---
 
-// "Game settings" applies the game's own quirks. The other choices are
-// presets, numbered as in enum chip8_platform.
+// "Game's quirks" applies the values listed for the game in games.json.
+// The other choices are presets, numbered as in enum chip8_platform.
 function applyQuirks() {
     const game = currentRom?.game;
     if (quirkList.value === "game" && game) {
@@ -369,6 +386,7 @@ function frame(time) {
         return;
     }
     render();
+    followIndex();
     setBeep(soundTimer[0] > 0);
     requestAnimationFrame(frame);
 }
@@ -432,12 +450,22 @@ function renderStack() {
     });
 }
 
-// Rows start a few instructions before PC, so the current one sits
-// near the top with what runs next below it.
+// The first address in the instruction tile. The rows stay still while
+// PC moves within them, so a loop shows as the highlight jumping back.
+// When PC leaves them, or lands between two of them on an odd address,
+// they move so PC sits a few rows from the top.
+let instructionStart = 0;
+
 function renderInstructions() {
-    const start = Math.max(0, pc[0] - 2 * ROWS_BEFORE_PC);
+    const end = instructionStart + 2 * instructionRows.length;
+    const between = (pc[0] - instructionStart) % 2 !== 0;
+    if (pc[0] < instructionStart || pc[0] >= end || between) {
+        const before = Math.min(ROWS_BEFORE_PC, instructionRows.length - 1);
+        // Near address 0, the rows start at 0 or 1, whichever matches PC.
+        instructionStart = Math.max(pc[0] % 2, pc[0] - 2 * before);
+    }
     instructionRows.forEach((row, n) => {
-        const address = start + 2 * n;
+        const address = instructionStart + 2 * n;
         if (address >= MEMORY_SIZE - 1) {
             row.textContent = "";
             return;
@@ -447,6 +475,37 @@ function renderInstructions() {
         row.textContent = `0x${hex(address, 3)} | ${hex(high, 2)} ${hex(low, 2)} | ${disassemble((high << 8) | low)}`;
         row.classList.toggle("current", address === pc[0]);
     });
+}
+
+// Makes as many instruction rows as the tile has room for, so it never
+// needs a scroll bar. The board scales as one piece, so there the count
+// stays the same. It changes in the one-column layout, where the tile's
+// height follows the window.
+function fitInstructionRows() {
+    // One row with text in it, to measure the height of a row.
+    if (instructionRows.length === 0) {
+        instructionRows.push(
+            instructionList.appendChild(document.createElement("li")),
+        );
+        renderInstructions();
+    }
+    const body = instructionList.parentElement;
+    const style = getComputedStyle(body);
+    const space =
+        body.clientHeight -
+        parseFloat(style.paddingTop) -
+        parseFloat(style.paddingBottom);
+    const rowHeight = instructionRows[0].getBoundingClientRect().height;
+    const count = Math.max(1, Math.floor(space / rowHeight));
+    while (instructionRows.length < count) {
+        instructionRows.push(
+            instructionList.appendChild(document.createElement("li")),
+        );
+    }
+    while (instructionRows.length > count) {
+        instructionRows.pop().remove();
+    }
+    renderInstructions();
 }
 
 function renderMemory() {
@@ -541,6 +600,8 @@ gameList.addEventListener("change", async () => {
     const game = games[gameList.value];
     about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
     gameControls.textContent = game.controls ?? "";
+    // A long description may have been scrolled, so start at its top.
+    about.parentElement.scrollTop = 0;
     gameQuirks.hidden = false;
     quirkList.value = "game";
     const response = await fetch(`roms/${game.file}`);
@@ -613,5 +674,8 @@ if (paletteList.selectedIndex === -1) {
 }
 readPalette();
 updateButtons();
+fitInstructionRows();
 render();
 showProgramStart();
+// Refits the instruction rows whenever their tile changes size.
+new ResizeObserver(fitInstructionRows).observe(instructionList.parentElement);
