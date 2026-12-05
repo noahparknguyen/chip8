@@ -390,8 +390,8 @@ select:focus-visible,
     color: inherit;
 }
 
-/* Larger windows: the whole dashboard on one screen, as a board 74em
-   wide and 58.5em tall. Every length inside it is in em, so its font
+/* Larger windows: the whole dashboard on one screen, as a board 76em
+   wide and 58.75em tall. Every length inside it is in em, so its font
    size scales the board and all of its tiles together, and no tile
    changes shape. The font size is the largest that fits the window,
    kept between 12px and 18px (0.75rem and 1.125rem). The + 1 in each
@@ -400,10 +400,10 @@ select:focus-visible,
    Below 12px the text would be too small to read, so the window keeps
    the one-column layout from the top of this file. Media queries
    cannot read custom properties, so the limits are written out:
-   (74 + 1) * 0.75 = 56.25em wide, and (58.5 + 1) * 0.75 = 44.625em
+   (76 + 1) * 0.75 = 57.75em wide, and (58.75 + 1) * 0.75 = 44.8125em
    tall.
    In media queries, em is the browser's default font size. */
-@media (width >= 56.25em) and (height >= 44.625em) {
+@media (width >= 57.75em) and (height >= 44.8125em) {
     body {
         display: grid;
         place-content: center;
@@ -411,10 +411,10 @@ select:focus-visible,
     }
 
     .layout {
-        --board-width: 74;
+        --board-width: 76;
         /* Just taller than the tiles need, so the bottom row is as short
            as the stack's 16 slots allow. */
-        --board-height: 58.5;
+        --board-height: 58.75;
 
         /* The keypad column is narrow enough that four rows of square
            keys are no taller than the stack. CPU and stack share the
@@ -441,6 +441,13 @@ select:focus-visible,
     .instructions,
     .memory {
         height: auto;
+    }
+
+    /* The board is wide enough for every control on one line. The
+       display stops short of that width, so it is no taller than it
+       needs to be. The space beside it is the colour of unlit pixels. */
+    #screen {
+        max-width: 56em;
     }
 
     /* Two lines of game text, however long the description, so the
