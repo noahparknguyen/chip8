@@ -1,7 +1,7 @@
 # Builds the terminal and browser versions of the emulator.
 #   make        build build/chip8
-#   make web    build web/chip8.js and web/chip8.wasm
-#   make clean  delete everything both builds made
+#   make web    build the site in build/web
+#   make clean  delete everything in build/
 
 CC := gcc
 
@@ -17,20 +17,24 @@ OBJ := $(SRC:%.c=build/%.o)
 OBJ_DIRS := $(sort $(dir $(OBJ)))
 BIN := build/chip8
 
-# The browser build compiles only the core. emsdk is installed outside the
-# project, in ~/.local/share/emsdk.
+# The browser build compiles the core and the browser frontend in browser/.
+# emsdk is installed outside the project, in ~/.local/share/emsdk.
 EMCC := $(HOME)/.local/share/emsdk/upstream/emscripten/emcc
 WEB_CFLAGS := -std=gnu23 -Wall -Wextra -Wpedantic -O2
 # The C functions JavaScript can call. Emscripten names them with a leading _.
-WEB_EXPORTS := _chip8_init,_chip8_load_rom,_chip8_seed,_chip8_set_key,_chip8_tick,_chip8_step,_chip8_disassemble,_malloc,_free
+WEB_EXPORTS := _chip8_init,_chip8_load_rom,_chip8_seed,_chip8_set_key,_chip8_tick,_chip8_step,_chip8_disassemble
+WEB_EXPORTS := $(WEB_EXPORTS),_web_machine,_web_set_platform,_web_memory,_web_registers,_web_i,_web_pc
+WEB_EXPORTS := $(WEB_EXPORTS),_web_stack,_web_sp,_web_delay_timer,_web_sound_timer,_web_display,_web_keys
+WEB_EXPORTS := $(WEB_EXPORTS),_malloc,_free
 WEB_SETTINGS := -sEXPORT_ES6 -sEXPORT_NAME=createChip8 -sEXPORTED_FUNCTIONS=$(WEB_EXPORTS) -sEXPORTED_RUNTIME_METHODS=HEAPU8
-WEB_OUT := web/chip8.js web/chip8.wasm
+WEB_DIR := build/web
+WEB_OUT := $(WEB_DIR)/chip8.js $(WEB_DIR)/chip8.wasm
 
 .PHONY: all web clean
 
 all: $(BIN)
 
-web: $(WEB_OUT)
+web: $(WEB_OUT) $(WEB_DIR)/index.html
 
 $(BIN): $(OBJ)
 	$(CC) $(LDFLAGS) $^ -o $@
@@ -38,14 +42,17 @@ $(BIN): $(OBJ)
 build/%.o: %.c | $(OBJ_DIRS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(OBJ_DIRS):
+$(OBJ_DIRS) $(WEB_DIR):
 	mkdir -p $@
 
 # One emcc command writes both files, so they are one grouped target (&:).
-$(WEB_OUT) &: $(wildcard src/*.c src/*.h)
-	$(EMCC) $(WEB_CFLAGS) $(WEB_SETTINGS) $(filter %.c,$^) -o web/chip8.js
+$(WEB_OUT) &: $(wildcard src/*.c src/*.h browser/*.c) | $(WEB_DIR)
+	$(EMCC) $(CPPFLAGS) $(WEB_CFLAGS) $(WEB_SETTINGS) $(filter %.c,$^) -o $(WEB_DIR)/chip8.js
+
+$(WEB_DIR)/index.html: browser/index.html | $(WEB_DIR)
+	cp $< $@
 
 clean:
-	rm -rf build $(WEB_OUT)
+	rm -rf build
 
 -include $(OBJ:.o=.d)
