@@ -234,12 +234,15 @@ function restoreSnapshot() {
 
 // --- Sound ---
 
-// Browsers only allow sound after the person interacts with the page,
-// so this runs when a ROM is chosen. The tone plays all the time, and
-// the volume turns it on and off: an oscillator can only start once.
+// Browsers only start sound during a click, tap or key press, so this
+// runs on each one. The first creates the tone, and later ones wake it
+// if the browser suspended it. The tone plays all the time, and the
+// volume turns it on and off: an oscillator can only start once.
 function startAudio() {
     if (audio) {
-        audio.resume();
+        if (audio.state === "suspended") {
+            audio.resume();
+        }
         return;
     }
     audio = new AudioContext();
@@ -596,7 +599,6 @@ gameList.addEventListener("change", async () => {
     if (gameList.value === "") {
         return;
     }
-    startAudio();
     const game = games[gameList.value];
     about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
     gameControls.textContent = game.controls ?? "";
@@ -612,7 +614,6 @@ romInput.addEventListener("change", async () => {
     romInput.blur();
     const file = romInput.files[0];
     if (file) {
-        startAudio();
         gameList.value = "";
         about.textContent = "";
         gameControls.textContent = "";
@@ -623,6 +624,14 @@ romInput.addEventListener("change", async () => {
         loadRom(new Uint8Array(await file.arrayBuffer()));
     }
 });
+
+// The events browsers count as a click, tap or key press. Choosing from
+// a list is not one of them. A mouse counts on pointerdown, and a finger
+// or pen on pointerup.
+// https://developer.mozilla.org/en-US/docs/Web/Security/User_activation
+for (const type of ["keydown", "pointerdown", "pointerup"]) {
+    document.addEventListener(type, startAudio);
+}
 
 // A hidden tab stops requestAnimationFrame, which would leave a beep
 // playing. The next frame turns it back on if it is still due.
