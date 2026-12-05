@@ -50,7 +50,31 @@ const KEYS = {
     KeyV: 0xf,
 };
 
-const m = await createChip8();
+const status = document.getElementById("status");
+
+// fetch only fails when the network does. A missing file still gets an
+// answer, such as 404 Not Found, so that is checked too.
+async function load(url) {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`${url}: ${response.status} ${response.statusText}`);
+    }
+    return response;
+}
+
+// The emulator and the games from the CHIP-8 Community Archive, with the
+// speed and quirks each one was made for. If either fails to load, the
+// page says so in place of "Loading…".
+let m;
+let games;
+try {
+    m = await createChip8();
+    games = await (await load("games.json")).json();
+} catch (error) {
+    status.textContent = "could not load the emulator";
+    throw error;
+}
+
 const machine = m._web_machine();
 const machineSize = m._web_machine_size();
 
@@ -88,7 +112,6 @@ function hex(value, digits) {
 const canvas = document.getElementById("screen");
 const context = canvas.getContext("2d");
 const image = context.createImageData(WIDTH, HEIGHT);
-const status = document.getElementById("status");
 const gameList = document.getElementById("game");
 const romInput = document.getElementById("rom");
 const about = document.getElementById("about");
@@ -169,9 +192,6 @@ function followIndex() {
     }
 }
 
-// The games from the CHIP-8 Community Archive, with the speed and
-// quirks each one was made for.
-const games = await (await fetch("games.json")).json();
 games.forEach((game, index) => {
     gameList.add(new Option(game.title, index));
 });
@@ -620,14 +640,28 @@ gameList.addEventListener("change", async () => {
         return;
     }
     const game = games[gameList.value];
+    let bytes;
+    try {
+        const response = await load(`roms/${game.file}`);
+        bytes = new Uint8Array(await response.arrayBuffer());
+    } catch (error) {
+        status.textContent = "could not load the game";
+        console.error(error);
+        // The list goes back to whatever is still running.
+        gameList.value = currentRom?.game ? games.indexOf(currentRom.game) : "";
+        return;
+    }
+    // Another game may have been chosen while this one loaded.
+    if (games[gameList.value] !== game) {
+        return;
+    }
     about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
     gameControls.textContent = game.controls ?? "";
     // A long description may have been scrolled, so start at its top.
     about.parentElement.scrollTop = 0;
     gameQuirks.hidden = false;
     quirkList.value = "game";
-    const response = await fetch(`roms/${game.file}`);
-    loadRom(new Uint8Array(await response.arrayBuffer()), game);
+    loadRom(bytes, game);
 });
 
 romInput.addEventListener("change", async () => {
