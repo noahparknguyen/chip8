@@ -1,2 +1,4 @@
 build/
 roms/
+web/chip8.js
+web/chip8.wasm
