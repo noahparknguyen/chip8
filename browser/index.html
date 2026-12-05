@@ -16,7 +16,15 @@
     </head>
     <body>
         <h1>CHIP-8</h1>
+        <label
+            >Game
+            <select id="game">
+                <option value="">Choose a game</option>
+            </select>
+        </label>
         <label>ROM <input id="rom" type="file" /></label>
+        <p id="about"></p>
+        <p id="controls"></p>
         <canvas
             id="screen"
             width="64"
@@ -31,8 +39,9 @@
 
             const WIDTH = 64;
             const HEIGHT = 32;
-            // About 700 instructions a second, spread over 60 frames.
-            const STEPS_PER_FRAME = 11;
+            // About 700 instructions a second, spread over 60 frames. Games from
+            // the list set their own speed.
+            const DEFAULT_STEPS_PER_FRAME = 11;
             const FRAME_MS = 1000 / 60;
 
             // The beep. A few milliseconds of fade stops the speaker from clicking.
@@ -92,8 +101,20 @@
             const context = canvas.getContext("2d");
             const image = context.createImageData(WIDTH, HEIGHT);
             const status = document.getElementById("status");
+            const gameList = document.getElementById("game");
+            const romInput = document.getElementById("rom");
+            const about = document.getElementById("about");
+            const controls = document.getElementById("controls");
+
+            // The games from the CHIP-8 Community Archive, with the speed and
+            // quirks each one was made for.
+            const games = await (await fetch("games.json")).json();
+            games.forEach((game, index) => {
+                gameList.add(new Option(game.title, index));
+            });
 
             let running = false;
+            let stepsPerFrame = DEFAULT_STEPS_PER_FRAME;
             let lastTime = 0;
             let lag = 0;
 
@@ -131,12 +152,28 @@
                 );
             }
 
-            function loadRom(bytes) {
+            // A game from the list brings its own speed and quirks. A ROM file
+            // runs at the default speed with the COSMAC VIP quirks.
+            function loadRom(bytes, game = null) {
                 m._chip8_init(machine);
                 m._chip8_seed(
                     machine,
                     crypto.getRandomValues(new Uint32Array(1))[0],
                 );
+                stepsPerFrame = game
+                    ? game.stepsPerFrame
+                    : DEFAULT_STEPS_PER_FRAME;
+                if (game) {
+                    const q = game.quirks;
+                    m._web_set_quirks(
+                        q.vf_reset,
+                        q.memory_increment,
+                        q.display_wait,
+                        q.clipping,
+                        q.shift_vx,
+                        q.jump_vx,
+                    );
+                }
 
                 // The ROM is copied into the module's memory, so that C can read it.
                 const rom = m._malloc(bytes.length);
@@ -165,7 +202,7 @@
 
             // Runs one 60 Hz frame. Returns false if an instruction failed.
             function runFrame() {
-                for (let step = 0; step < STEPS_PER_FRAME; step++) {
+                for (let step = 0; step < stepsPerFrame; step++) {
                     const error = m._chip8_step(machine);
                     if (error !== 0) {
                         stop(error);
@@ -214,15 +251,34 @@
                 }
             }
 
-            document
-                .getElementById("rom")
-                .addEventListener("change", async (event) => {
-                    const file = event.target.files[0];
-                    if (file) {
-                        startAudio();
-                        loadRom(new Uint8Array(await file.arrayBuffer()));
-                    }
-                });
+            // Each control gives up focus once used. A focused list would
+            // otherwise take game keys as typing: S jumps to the next game
+            // starting with S.
+            gameList.addEventListener("change", async () => {
+                gameList.blur();
+                romInput.value = "";
+                if (gameList.value === "") {
+                    return;
+                }
+                startAudio();
+                const game = games[gameList.value];
+                about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
+                controls.textContent = game.controls ?? "";
+                const response = await fetch(`roms/${game.file}`);
+                loadRom(new Uint8Array(await response.arrayBuffer()), game);
+            });
+
+            romInput.addEventListener("change", async () => {
+                romInput.blur();
+                const file = romInput.files[0];
+                if (file) {
+                    startAudio();
+                    gameList.value = "";
+                    about.textContent = "";
+                    controls.textContent = "";
+                    loadRom(new Uint8Array(await file.arrayBuffer()));
+                }
+            });
 
             // A hidden tab stops requestAnimationFrame, which would leave a beep
             // playing. The next frame turns it back on if it is still due.

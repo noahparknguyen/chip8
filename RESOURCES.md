@@ -15,7 +15,8 @@ Every resource used in the development of this project.
 
 - **[CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite)** by Timendus ([GPL-3.0](https://github.com/Timendus/chip8-test-suite/blob/main/LICENSE)). Tests for the display, opcodes, flags and quirks.
     - The Corax+ test is adapted from the **[CHIP-8 test rom](https://github.com/corax89/chip8-test-rom)** by corax89 ([MIT](https://github.com/corax89/chip8-test-rom/blob/master/LICENSE)).
-- **[Chip8 Community Archive](https://github.com/JohnEarnest/chip8Archive)** curated by John Earnest ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Public domain CHIP-8 games and programs.
+- **[Chip8 Community Archive](https://github.com/JohnEarnest/chip8Archive)** curated by John Earnest ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Public domain CHIP-8 games and programs, including the games on the page and their settings.
+    - The settings use the quirk names of **[Octo](https://github.com/JohnEarnest/Octo)** by John Earnest. Its [emulator source](https://github.com/JohnEarnest/Octo/blob/gh-pages/js/emulator.js) defines what each quirk does.
 
 ## C
 

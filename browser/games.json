@@ -1,0 +1,757 @@
+[
+    {
+        "file": "1dcell.ch8",
+        "title": "1D Cellular Automata",
+        "authors": ["SharpenedSpoon"],
+        "description": "An implementation of 1D Cellular Automata.",
+        "stepsPerFrame": 1000,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "8ceattourny_d1.ch8",
+        "title": "8CE Attourny - Disc 1",
+        "authors": ["SystemLogoff"],
+        "description": "Exciting court battles in Chip8! Disc 1/3 of an exciting multi-tape game.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "8ceattourny_d2.ch8",
+        "title": "8CE Attourny - Disc 2",
+        "authors": ["SystemLogoff"],
+        "description": "Exciting court battles in Chip8! Disc 2/3 of an exciting multi-tape game.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "8ceattourny_d3.ch8",
+        "title": "8CE Attourny - Disc 3",
+        "authors": ["SystemLogoff"],
+        "description": "Exciting court battles in Chip8! Disc 3/3 of an exciting multi-tape game.",
+        "controls": "Any key except 3 clicks on to the next line. Disc three of a courtroom drama.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "BadKaiJuJu.ch8",
+        "title": "Bad Kaiju Ju",
+        "authors": ["MattBooth"],
+        "description": "The year is 1977. 90% of the world's landmass is now underwater and the world is at war...",
+        "controls": "Hold key 5 to raise the creature beside the tower. It only appears while the key is down.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "br8kout.ch8",
+        "title": "Br8kout",
+        "authors": ["SharpenedSpoon"],
+        "description": "You can't even imagine how amazing this breakout clone is!",
+        "controls": "Keys 7 and 9 slide the paddle. Clear the bricks without letting the ball past you.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "carbon8.ch8",
+        "title": "Carbon8",
+        "authors": ["Chromatophore"],
+        "description": "A period correct movie tie in game for a popular 1980s franchise.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "caveexplorer.ch8",
+        "title": "Cave Explorer",
+        "authors": ["JohnEarnest"],
+        "description": "Do you have what it takes to be a Cave Explorer?",
+        "stepsPerFrame": 20,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "chipquarium.ch8",
+        "title": "Chipquarium",
+        "authors": ["mattmik"],
+        "description": "A CHIP-8 fish tank simulator.",
+        "controls": "A fish tank to watch rather than a game to win. Key E brings up how hungry and how happy the fish are.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": true,
+            "memory_increment": true,
+            "display_wait": true,
+            "clipping": true,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "chipwar.ch8",
+        "title": "ChipWar",
+        "authors": ["JohnEarnest"],
+        "description": "A (loose) adaptation of the classic DiceWars.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "dinorun.ch8",
+        "title": "Dino Run",
+        "authors": ["Andrezinrc"],
+        "description": "An endless runner game for Chip-8.",
+        "controls": "Key 5 jumps. An endless runner, so the only aim is to keep going.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": true,
+            "memory_increment": true,
+            "display_wait": true,
+            "clipping": true,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "down8.ch8",
+        "title": "down8",
+        "authors": ["tinaun"],
+        "description": "you fall down an endless hole and then you die!",
+        "controls": "Key 5 to fall. You go down an endless hole and then you die, and there is no avoiding it.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "flightrunner.ch8",
+        "title": "Flight Runner",
+        "authors": ["TodPunk"],
+        "description": "A simple flight runner for the Chip8.",
+        "controls": "Keys 7 and 9 steer left and right.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "fuse.ch8",
+        "title": "Fuse",
+        "authors": ["JohnEarnest"],
+        "description": "A minimalist reinterpretation of the classic Pipe Dream.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "ghostEscape.ch8",
+        "title": "Ghost Escape",
+        "authors": ["TomRintjema"],
+        "description": "Seek revenge on mortal men in this exciting adventure!",
+        "controls": "Key 0 lifts the ghost upward, and it sinks again when you let go.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "glitchGhost.ch8",
+        "title": "Glitch Ghost",
+        "authors": ["JackieKircher"],
+        "description": "glitch ghost is all alone in the cemetery, please help them make some friends by turning the trespassing humans into new ghosts!",
+        "controls": "Keys 5 7 8 9 move the ghost around the cemetery, and key 6 turns a trespassing human into a new ghost friend.",
+        "stepsPerFrame": 200,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "horseWorldOnline.ch8",
+        "title": "Horse World Online",
+        "authors": ["TomRintjema"],
+        "description": "An online horse breeding game.",
+        "stepsPerFrame": 30,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "knumberknower.ch8",
+        "title": "Knumber Knower",
+        "authors": ["JohnEarnest"],
+        "description": "A game of bad typography.",
+        "controls": "Key 5 clicks through the title. A game of deliberately bad typography.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": true,
+            "memory_increment": true,
+            "display_wait": true,
+            "clipping": true,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "masquer8.ch8",
+        "title": "Masquer8",
+        "authors": ["Chromatophore"],
+        "description": "Cuttlefish pattern matching game for chip8.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "mastermind.ch8",
+        "title": "Mastermind",
+        "authors": ["WilliamDonnelly"],
+        "description": "The classic puzzle game of deduction.",
+        "stepsPerFrame": 20,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "mato8.ch8",
+        "title": "Mato8",
+        "authors": ["nortti"],
+        "description": "Snake game (matopeli in Finnish)",
+        "stepsPerFrame": 20,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "mini-lights-out.ch8",
+        "title": "Mini Lights Out",
+        "authors": ["tobiasvl"],
+        "description": "Turn the lights out",
+        "controls": "The sixteen keys are the grid, laid out just as they sit on the keypad. Press one to toggle that light, and turn them all out.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octorancher.ch8",
+        "title": "Octo Rancher",
+        "authors": ["SystemLogoff"],
+        "description": "Train monsters and become a real ranching champion. Read the manual at https://systemlogoff.com/share/Octo-Rancher-Manual.pdf",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octoachip8story.ch8",
+        "title": "Octo: a Chip 8 Story",
+        "authors": ["SystemLogoff"],
+        "description": "A visual novel game for the Chip8.",
+        "controls": "Press any key to move the story on to its next screen.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam1title.ch8",
+        "title": "Octojam 1 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greeting program for the Octo-ber 2014 Chip8 Game Jam.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam10title.ch8",
+        "title": "Octojam 10 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greetings program for the tenth annual 2023 Octojam.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam2title.ch8",
+        "title": "Octojam 2 Title",
+        "authors": ["JohnEarnest"],
+        "description": "This title card draws a nearly full screen 64x30 animation with very low flicker.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam3title.ch8",
+        "title": "Octojam 3 Title",
+        "authors": ["JohnEarnest"],
+        "description": "This title card disambiguates at runtime between a COSMAC VIP, SCHIP, and Octo.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam4title.ch8",
+        "title": "Octojam 4 Title",
+        "authors": ["JohnEarnest"],
+        "description": "This title card demonstrates the new :macro and :calc directives.",
+        "stepsPerFrame": 30,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam5title.ch8",
+        "title": "Octojam 5 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greeting program for the fifth annual 2018 Octojam.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam6title.ch8",
+        "title": "Octojam 6 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greeting program for the sixth annual 2019 Octojam.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam7title.ch8",
+        "title": "Octojam 7 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greeting program for the seventh annual 2020 Octojam.",
+        "stepsPerFrame": 30,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam8title.ch8",
+        "title": "Octojam 8 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greeting program for the eighth annual 2021 Octojam.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "octojam9title.ch8",
+        "title": "Octojam 9 Title",
+        "authors": ["JohnEarnest"],
+        "description": "Greetings program for the ninth annual 2022 Octojam.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": true,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "outlaw.ch8",
+        "title": "Outlaw",
+        "authors": ["JohnEarnest"],
+        "description": "An adaptation of the Atari 2600 game \"Outlaw\" for the Chip8.",
+        "controls": "Keys 5 7 8 9 move your gunman, key 6 fires a shot. A duel with the outlaw across the screen.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "petdog.ch8",
+        "title": "Pet Dog",
+        "authors": ["SystemLogoff"],
+        "description": "Undertale fangame made in Chip8.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "piper.ch8",
+        "title": "Piper",
+        "authors": ["Aeris", "JordanMecom", "LillianWang"],
+        "description": "Play as a small bird to collect goodies and avoid waves.",
+        "controls": "Any key starts it. Keys 5 7 8 9 move the bird along the beach, and key 6 hides her in the sand when a wave comes.",
+        "stepsPerFrame": 200,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "pumpkindressup.ch8",
+        "title": "Pumpkin \"Dreess\" Up",
+        "authors": ["SystemLogoff"],
+        "description": "Classic Adobe Flash games, now in Chip8.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "RPS.ch8",
+        "title": "RPS",
+        "authors": ["SystemLogoff"],
+        "description": "Classic \"Rock Paper Scissors\" game for the Chip8.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "slipperyslope.ch8",
+        "title": "Slippery Slope",
+        "authors": ["JohnEarnest"],
+        "description": "The ice we skate is getting pretty thin. The water's getting warm so you might as well swim.",
+        "controls": "Key 9 skates you on across the thinning ice. The other keys only twitch on the spot.",
+        "stepsPerFrame": 30,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "snek.ch8",
+        "title": "Snek",
+        "authors": ["JohnEarnest"],
+        "description": "Minimalist Snake in 65 bytes.",
+        "controls": "Keys 5 7 8 9 steer the snake up, left, down and right. Minimalist Snake, in sixty five bytes.",
+        "stepsPerFrame": 1000,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "spaceracer.ch8",
+        "title": "Space Racer",
+        "authors": ["WilliamDonnelly"],
+        "description": "Based on the classic 2-player 'Space Race' video game.",
+        "stepsPerFrame": 20,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "spacejam.ch8",
+        "title": "Spacejam!",
+        "authors": ["WilliamDonnelly"],
+        "description": "An extended and enhanced version loosely based on ShipTunnel from the 2014 OctoJam.",
+        "controls": "Any key starts it. Keys 5 7 8 9 fly the ship up, left, down and right through the tunnel.",
+        "stepsPerFrame": 100,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "spockpaperscissors.ch8",
+        "title": "Spock Paper Scissors",
+        "authors": ["fontz"],
+        "description": "Intergalactic Rock Paper Scissors.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "superpong.ch8",
+        "title": "Super Pong",
+        "authors": ["offstatic"],
+        "description": "A fast pong-like.",
+        "controls": "Key 6 serves the ball. Keys 7 and 9 slide the paddle, and the ball must not get past you.",
+        "stepsPerFrame": 30,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "tank.ch8",
+        "title": "Tank!",
+        "authors": ["Rectus"],
+        "description": "A two player artillery game.",
+        "controls": "The two numbers at the top are your shot. Keys 7 and 9 change the first, keys 5 and 8 the second, and key E fires it. A two player artillery game.",
+        "stepsPerFrame": 200,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "tick.ch8",
+        "title": "Tick",
+        "authors": ["StanislavDidus"],
+        "description": "Rhythm one button game for Chip-8",
+        "controls": "Tap key A in time with the beat. A rhythm game with one button, so timing is all of it.",
+        "stepsPerFrame": 12,
+        "quirks": {
+            "vf_reset": true,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "tombstontipp.ch8",
+        "title": "TOMB STON TIPP",
+        "authors": ["TomRintjema"],
+        "description": "Take turns pressing buttons to see who wins.",
+        "stepsPerFrame": 7,
+        "quirks": {
+            "vf_reset": false,
+            "memory_increment": true,
+            "display_wait": false,
+            "clipping": false,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    },
+    {
+        "file": "wdl.ch8",
+        "title": "WDL",
+        "authors": ["JohnEarnest"],
+        "description": "That word game, but shorter.",
+        "stepsPerFrame": 15,
+        "quirks": {
+            "vf_reset": true,
+            "memory_increment": true,
+            "display_wait": true,
+            "clipping": true,
+            "shift_vx": false,
+            "jump_vx": false
+        }
+    }
+]

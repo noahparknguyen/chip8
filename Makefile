@@ -24,18 +24,19 @@ EMCC := $(HOME)/.local/share/emsdk/upstream/emscripten/emcc
 WEB_CFLAGS := -std=gnu23 -Wall -Wextra -Wpedantic -O2
 # The C functions JavaScript can call. Emscripten names them with a leading _.
 WEB_EXPORTS := _chip8_init,_chip8_load_rom,_chip8_seed,_chip8_set_key,_chip8_tick,_chip8_step,_chip8_disassemble
-WEB_EXPORTS := $(WEB_EXPORTS),_web_machine,_web_set_platform,_web_memory,_web_registers,_web_i,_web_pc
+WEB_EXPORTS := $(WEB_EXPORTS),_web_machine,_web_set_platform,_web_set_quirks,_web_memory,_web_registers,_web_i,_web_pc
 WEB_EXPORTS := $(WEB_EXPORTS),_web_stack,_web_sp,_web_delay_timer,_web_sound_timer,_web_display,_web_keys
 WEB_EXPORTS := $(WEB_EXPORTS),_malloc,_free
 WEB_SETTINGS := -sEXPORT_ES6 -sEXPORT_NAME=createChip8 -sEXPORTED_FUNCTIONS=$(WEB_EXPORTS) -sEXPORTED_RUNTIME_METHODS=HEAPU8
 WEB_DIR := build/web
 WEB_OUT := $(WEB_DIR)/chip8.js $(WEB_DIR)/chip8.wasm
+WEB_FILES := index.html games.json $(patsubst browser/%,%,$(wildcard browser/roms/*.ch8))
 
 .PHONY: all web serve clean
 
 all: $(BIN)
 
-web: $(WEB_OUT) $(WEB_DIR)/index.html
+web: $(WEB_OUT) $(addprefix $(WEB_DIR)/,$(WEB_FILES))
 
 # Browsers only load WebAssembly over http, not from a file opened directly.
 # --bind keeps the server private to this machine.
@@ -48,14 +49,16 @@ $(BIN): $(OBJ)
 build/%.o: %.c | $(OBJ_DIRS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(OBJ_DIRS) $(WEB_DIR):
+$(OBJ_DIRS) $(WEB_DIR) $(WEB_DIR)/roms:
 	mkdir -p $@
 
-# One emcc command writes both files, so they are one grouped target (&:).
-$(WEB_OUT) &: $(wildcard src/*.c src/*.h browser/*.c) | $(WEB_DIR)
+# One emcc command writes both files, so they are one grouped target (&:). The
+# Makefile is a prerequisite because it holds the export list.
+$(WEB_OUT) &: $(wildcard src/*.c src/*.h browser/*.c) Makefile | $(WEB_DIR)
 	$(EMCC) $(CPPFLAGS) $(WEB_CFLAGS) $(WEB_SETTINGS) $(filter %.c,$^) -o $(WEB_DIR)/chip8.js
 
-$(WEB_DIR)/index.html: browser/index.html | $(WEB_DIR)
+# The page, the game list and the games are copied as they are.
+$(WEB_DIR)/%: browser/% | $(WEB_DIR)/roms
 	cp $< $@
 
 clean:

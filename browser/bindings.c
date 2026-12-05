@@ -17,6 +17,19 @@ void web_set_platform(enum chip8_platform platform) {
   machine.quirks = chip8_quirks_for(platform);
 }
 
+// Sets each quirk on its own, for games that need a mix no preset has.
+void web_set_quirks(bool vf_reset, bool memory_increment, bool display_wait,
+                    bool clipping, bool shift_vx, bool jump_vx) {
+  machine.quirks = (struct chip8_quirks){
+      .vf_reset = vf_reset,
+      .memory_increment = memory_increment,
+      .display_wait = display_wait,
+      .clipping = clipping,
+      .shift_vx = shift_vx,
+      .jump_vx = jump_vx,
+  };
+}
+
 // Each function below returns the address of one field. The page wraps it in a
 // typed array, which reads the field in place instead of copying it. C aligns
 // each field to its type, as typed arrays require.
