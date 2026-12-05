@@ -1,8 +1,8 @@
-# CHIP-8 Interpreter
+# CHIP-8 Emulator
 
-A CHIP-8 interpreter written in C and compiled to WebAssembly. Try it at **[chip8.noahpn.dev](https://chip8.noahpn.dev)**.
+A CHIP-8 emulator written in C and compiled to WebAssembly. Try it at **[chip8.noahpn.dev](https://chip8.noahpn.dev)**.
 
-![The interpreter running Br8kout, with the debugger panels around the display.](.github/screenshot.png)
+![The emulator running Br8kout, with the debugger panels around the display.](.github/screenshot.png)
 
 This was a fun personal project to help me get more familiar with C.
 
@@ -20,7 +20,7 @@ This was a fun personal project to help me get more familiar with C.
 
 ## How it works
 
-The interpreter core is plain C with no input or output of its own. Emscripten compiles it to WebAssembly. A page in HTML, CSS and JavaScript runs the core in the browser and draws the display and panels. Cloudflare Workers serves the built page as static files.
+The emulator core is plain C with no input or output of its own. Emscripten compiles it to WebAssembly. A page in HTML, CSS and JavaScript runs the core in the browser and draws the display and panels. Cloudflare Workers serves the built page as static files.
 
 ## Building
 
