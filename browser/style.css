@@ -319,6 +319,12 @@ select:focus-visible,
     position: relative;
 }
 
+/* The buzzer is on. The idea comes from C-Octo, which changes its
+   border colour while sound plays. */
+.display.beeping {
+    border-color: var(--light);
+}
+
 #status {
     position: absolute;
     top: 0;

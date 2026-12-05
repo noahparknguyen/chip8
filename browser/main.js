@@ -100,6 +100,8 @@ const runButton = document.getElementById("run");
 const stepBackButton = document.getElementById("step-back");
 const stepButton = document.getElementById("step");
 const resetButton = document.getElementById("reset");
+const muteButton = document.getElementById("mute");
+const displayTile = canvas.closest(".display");
 
 const registerCells = [...Array(16).keys()].map((n) =>
     document.getElementById(`reg-v${n.toString(16)}`),
@@ -190,7 +192,15 @@ let lag = 0;
 
 let audio = null;
 let volume = null;
+// Whether the tone can be heard. It stays silent while muted, even
+// when the sound timer is running.
 let beeping = false;
+// Mute is saved for the next visit, like the palette. Reading fails
+// when the browser blocks storage, and then sound starts on.
+let muted = false;
+try {
+    muted = localStorage.getItem("muted") === "true";
+} catch {}
 
 // --- Step back ---
 
@@ -255,13 +265,17 @@ function startAudio() {
     tone.start();
 }
 
+// The display's frame lights up whenever the buzzer is on, so it can
+// be seen as well as heard, even while muted.
 function setBeep(on) {
-    if (on === beeping || !audio) {
+    displayTile.classList.toggle("beeping", on);
+    const audible = on && !muted;
+    if (audible === beeping || !audio) {
         return;
     }
-    beeping = on;
+    beeping = audible;
     volume.gain.setTargetAtTime(
-        on ? VOLUME : 0,
+        audible ? VOLUME : 0,
         audio.currentTime,
         FADE_SECONDS,
     );
@@ -548,6 +562,9 @@ function updateButtons() {
     stepButton.disabled = !loaded || !paused;
     stepBackButton.disabled = !loaded || !paused || historyCount === 0;
     resetButton.disabled = !loaded;
+    // The label stays "Mute", and aria-pressed says whether it is on.
+    muteButton.textContent = muted ? "🔇︎" : "🔊︎";
+    muteButton.setAttribute("aria-pressed", muted);
 }
 
 runButton.addEventListener("click", () => {
@@ -570,6 +587,15 @@ stepBackButton.addEventListener("click", () => {
 
 resetButton.addEventListener("click", () => {
     loadRom(currentRom.bytes, currentRom.game);
+});
+
+// The next frame applies the change, since each frame sets the beep.
+muteButton.addEventListener("click", () => {
+    muted = !muted;
+    try {
+        localStorage.setItem("muted", muted);
+    } catch {}
+    updateButtons();
 });
 
 // Each list gives up focus once used. A focused list would otherwise
