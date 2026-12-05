@@ -30,7 +30,7 @@ WEB_EXPORTS := $(WEB_EXPORTS),_malloc,_free
 WEB_SETTINGS := -sEXPORT_ES6 -sEXPORT_NAME=createChip8 -sEXPORTED_FUNCTIONS=$(WEB_EXPORTS) -sEXPORTED_RUNTIME_METHODS=HEAPU8
 WEB_DIR := build/web
 WEB_OUT := $(WEB_DIR)/chip8.js $(WEB_DIR)/chip8.wasm
-WEB_FILES := index.html style.css main.js games.json $(patsubst browser/%,%,$(wildcard browser/roms/*.ch8 browser/fonts/*))
+WEB_FILES := index.html style.css main.js games.json favicon.ico favicon.svg apple-touch-icon.png $(patsubst browser/%,%,$(wildcard browser/roms/*.ch8 browser/fonts/*))
 
 .PHONY: all web serve clean
 
@@ -57,8 +57,8 @@ $(OBJ_DIRS) $(WEB_DIR) $(WEB_DIR)/roms $(WEB_DIR)/fonts:
 $(WEB_OUT) &: $(wildcard src/*.c src/*.h browser/*.c) Makefile | $(WEB_DIR)
 	$(EMCC) $(CPPFLAGS) $(WEB_CFLAGS) $(WEB_SETTINGS) $(filter %.c,$^) -o $(WEB_DIR)/chip8.js
 
-# The page, its stylesheet and script, the font, the game list and the games are
-# copied as they are.
+# The page, its stylesheet and script, the icons, the font, the game list and
+# the games are copied as they are.
 $(WEB_DIR)/%: browser/% | $(WEB_DIR)/roms $(WEB_DIR)/fonts
 	cp $< $@
 
