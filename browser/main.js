@@ -688,3 +688,5 @@ render();
 showProgramStart();
 // Refits the instruction rows whenever their tile changes size.
 new ResizeObserver(fitInstructionRows).observe(instructionList.parentElement);
+// Everything has loaded, so the loading message goes.
+status.textContent = "";

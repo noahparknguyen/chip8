@@ -33,8 +33,9 @@
 
             <section class="tile display" aria-labelledby="display-title">
                 <h2 id="display-title">CHIP-8</h2>
-                <!-- Errors, shown at the right end of the title bar. -->
-                <p id="status" aria-live="polite"></p>
+                <!-- Loading and errors, shown at the right end of the title
+                     bar. The script clears the loading message once ready. -->
+                <p id="status" aria-live="polite">Loading…</p>
                 <div class="tile-body">
                     <canvas
                         id="screen"
