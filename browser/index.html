@@ -35,6 +35,12 @@
             const STEPS_PER_FRAME = 11;
             const FRAME_MS = 1000 / 60;
 
+            // The beep. A few milliseconds of fade stops the speaker from clicking.
+            const TONE_TYPE = "square";
+            const TONE_HZ = 440;
+            const VOLUME = 0.1;
+            const FADE_SECONDS = 0.005;
+
             // In the order of enum chip8_error.
             const ERRORS = [
                 "no error",
@@ -76,6 +82,11 @@
                 WIDTH * HEIGHT,
             );
             const pc = new Uint16Array(m.HEAPU8.buffer, m._web_pc(), 1);
+            const soundTimer = new Uint8Array(
+                m.HEAPU8.buffer,
+                m._web_sound_timer(),
+                1,
+            );
 
             const canvas = document.getElementById("screen");
             const context = canvas.getContext("2d");
@@ -85,6 +96,40 @@
             let running = false;
             let lastTime = 0;
             let lag = 0;
+
+            let audio = null;
+            let volume = null;
+            let beeping = false;
+
+            // Browsers only allow sound after the person interacts with the page,
+            // so this runs when a ROM is chosen. The tone plays all the time, and
+            // the volume turns it on and off: an oscillator can only start once.
+            function startAudio() {
+                if (audio) {
+                    audio.resume();
+                    return;
+                }
+                audio = new AudioContext();
+                const tone = new OscillatorNode(audio, {
+                    type: TONE_TYPE,
+                    frequency: TONE_HZ,
+                });
+                volume = new GainNode(audio, { gain: 0 });
+                tone.connect(volume).connect(audio.destination);
+                tone.start();
+            }
+
+            function setBeep(on) {
+                if (on === beeping || !audio) {
+                    return;
+                }
+                beeping = on;
+                volume.gain.setTargetAtTime(
+                    on ? VOLUME : 0,
+                    audio.currentTime,
+                    FADE_SECONDS,
+                );
+            }
 
             function loadRom(bytes) {
                 m._chip8_init(machine);
@@ -114,6 +159,7 @@
 
             function stop(error) {
                 running = false;
+                setBeep(false);
                 status.textContent = `${ERRORS[error]} at 0x${pc[0].toString(16).toUpperCase().padStart(3, "0")}`;
             }
 
@@ -163,6 +209,7 @@
                 }
                 draw();
                 if (running) {
+                    setBeep(soundTimer[0] > 0);
                     requestAnimationFrame(frame);
                 }
             }
@@ -172,9 +219,18 @@
                 .addEventListener("change", async (event) => {
                     const file = event.target.files[0];
                     if (file) {
+                        startAudio();
                         loadRom(new Uint8Array(await file.arrayBuffer()));
                     }
                 });
+
+            // A hidden tab stops requestAnimationFrame, which would leave a beep
+            // playing. The next frame turns it back on if it is still due.
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    setBeep(false);
+                }
+            });
 
             document.addEventListener("keydown", (event) => {
                 if (event.code in KEYS) {
