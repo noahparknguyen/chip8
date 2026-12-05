@@ -175,12 +175,14 @@ select,
     color: var(--text);
     border: 1px solid var(--control-border);
     font: inherit;
+    cursor: pointer;
 }
 
 button:disabled,
 select:disabled {
     color: var(--dim);
     border-color: var(--frame);
+    cursor: default;
 }
 
 button:focus-visible,
@@ -205,7 +207,6 @@ select:focus-visible,
 .file-button {
     display: flex;
     align-items: center;
-    cursor: pointer;
 }
 
 /* Each symbol comes from whichever font on the system has it, so their
