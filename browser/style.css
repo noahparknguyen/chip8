@@ -266,9 +266,14 @@ select:focus-visible,
     margin-right: 1ch;
 }
 
-/* Two columns of eight, so all 16 slots fit without scrolling. */
+/* Two columns of eight, side by side, so all 16 slots fit without
+   scrolling. The slots fill the first column before the second. */
 .stack ol {
-    columns: 2;
+    display: grid;
+    grid-template-rows: repeat(8, auto);
+    grid-auto-flow: column;
+    justify-content: start;
+    column-gap: 4ch;
     margin: 0;
     padding: 0;
     list-style: none;
