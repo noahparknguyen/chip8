@@ -159,7 +159,6 @@ body {
 #screen {
     width: 100%;
     max-width: 120dvh;
-    /* The canvas is 64 by 32 pixels, scaled up without blurring. */
     image-rendering: pixelated;
 }
 
@@ -170,8 +169,7 @@ body {
     background: var(--dark);
 }
 
-/* The controls wrap onto a second line when the display is narrow.
-   Flex items stretch, so every control on a line has the same height. */
+/* Flex items stretch, so every control on a line has the same height. */
 .controls .tile-body {
     display: flex;
     flex-wrap: wrap;
@@ -327,7 +325,6 @@ select:focus-visible,
     color: var(--dim);
 }
 
-/* A held key lights up. */
 .keypad button.pressed {
     background: var(--light);
     color: var(--page);
@@ -342,14 +339,11 @@ select:focus-visible,
 }
 
 /* Loading and errors sit at the right end of the display's title bar,
-   so they never take space from the tiles. The padding matches the
-   title's. */
+   so they never take space from the tiles. */
 .display {
     position: relative;
 }
 
-/* The buzzer is on. The idea comes from C-Octo, which changes its
-   border colour while sound plays. */
 .display.beeping {
     border-color: var(--light);
 }
@@ -390,7 +384,6 @@ select:focus-visible,
     color: var(--dim);
 }
 
-/* The instruction at PC, and the bytes at PC and I in memory. */
 .instructions .current {
     background: var(--control);
     color: var(--light);

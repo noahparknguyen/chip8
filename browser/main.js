@@ -8,15 +8,13 @@ const MEMORY_SIZE = 4096;
 const DEFAULT_STEPS_PER_FRAME = 11;
 const FRAME_MS = 1000 / 60;
 
-// The beep. A few milliseconds of fade stops the speaker from clicking.
 const TONE_TYPE = "square";
 const TONE_HZ = 440;
 const VOLUME = 0.1;
+// A few milliseconds of fade stops the speaker from clicking.
 const FADE_SECONDS = 0.005;
 
-// How many instructions step back can undo.
 const HISTORY_LENGTH = 1024;
-// When the instruction rows move to follow PC, this many stay above it.
 const ROWS_BEFORE_PC = 6;
 const BYTES_PER_MEMORY_ROW = 8;
 
@@ -62,9 +60,8 @@ async function load(url) {
     return response;
 }
 
-// The emulator and the games from the CHIP-8 Community Archive, with the
-// speed and quirks each one was made for. If either fails to load, the
-// page says so in place of "Loading…".
+// games.json comes from the CHIP-8 Community Archive, with the speed and
+// quirks each game was made for.
 let m;
 let games;
 try {
@@ -140,13 +137,11 @@ for (const button of document.querySelectorAll(".keypad button")) {
     keyButtons[parseInt(button.dataset.key, 16)] = button;
 }
 
-// The stack's 16 rows are made once. Each frame only changes their text.
 const stackList = document.getElementById("stack");
 const stackRows = [...Array(16)].map(() =>
     stackList.appendChild(document.createElement("li")),
 );
 
-// The instruction rows are made to fit their tile, by fitInstructionRows.
 const instructionList = document.getElementById("instructions");
 const instructionRows = [];
 
@@ -165,7 +160,6 @@ for (let row = 0; row < MEMORY_SIZE; row += BYTES_PER_MEMORY_ROW) {
 }
 const shownBytes = new Int16Array(MEMORY_SIZE).fill(-1);
 
-// Scrolls the memory tile so the row holding an address is at the top.
 function scrollMemoryTo(address) {
     const scroller = memoryTile.parentElement;
     const row = memoryBytes[address].parentElement;
@@ -210,8 +204,7 @@ let volume = null;
 // Whether the tone can be heard. It stays silent while muted, even
 // when the sound timer is running.
 let beeping = false;
-// Mute is saved for the next visit, like the palette. Reading fails
-// when the browser blocks storage, and then sound starts on.
+// Reading fails when the browser blocks storage, and then sound starts on.
 let muted = false;
 try {
     muted = localStorage.getItem("muted") === "true";
@@ -317,8 +310,6 @@ function applyQuirks() {
     }
 }
 
-// A game from the list brings its own speed and quirks. A ROM file
-// runs at the default speed.
 function loadRom(bytes, game = null) {
     currentRom = { bytes, game };
     m._chip8_init(machine);
@@ -366,7 +357,6 @@ function halt(error) {
 
 // Runs one instruction. The timers tick after every stepsPerFrame
 // instructions, so stepping by hand keeps the same rhythm as running.
-// Returns false if the instruction failed.
 function stepOnce() {
     saveSnapshot();
     const error = m._chip8_step(machine);
@@ -434,8 +424,6 @@ function render() {
     renderKeypad();
 }
 
-// The display draws in the palette's two colours, read from the CSS
-// whenever the palette changes.
 let litPixel;
 let unlitPixel;
 
@@ -509,10 +497,9 @@ function renderInstructions() {
     });
 }
 
-// Makes as many instruction rows as the tile has room for, so it never
-// needs a scroll bar. The board scales as one piece, so there the count
-// stays the same. It changes in the one-column layout, where the tile's
-// height follows the window.
+// Makes only the rows that fit, so the tile never needs a scroll bar.
+// The count only changes in the one-column layout, where the tile's
+// height follows the window. The board scales as one piece.
 function fitInstructionRows() {
     // One row with text in it, to measure the height of a row.
     if (instructionRows.length === 0) {
@@ -623,8 +610,8 @@ quirkList.addEventListener("change", () => {
     }
 });
 
-// The choice is saved for the next visit. Saving fails when the browser
-// blocks storage, and then the palette only lasts until the page closes.
+// Saving fails when the browser blocks storage, and then the palette
+// only lasts until the page closes.
 paletteList.addEventListener("change", () => {
     document.documentElement.dataset.palette = paletteList.value;
     try {
@@ -719,7 +706,6 @@ document.addEventListener("keyup", (event) => {
     }
 });
 
-// Space and Enter work a focused key from the keyboard.
 function isPressKey(event) {
     return event.key === " " || event.key === "Enter";
 }
@@ -761,7 +747,5 @@ updateButtons();
 fitInstructionRows();
 render();
 showProgramStart();
-// Refits the instruction rows whenever their tile changes size.
 new ResizeObserver(fitInstructionRows).observe(instructionList.parentElement);
-// Everything has loaded, so the loading message goes.
 status.textContent = "";
