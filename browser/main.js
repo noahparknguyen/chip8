@@ -1,0 +1,580 @@
+import createChip8 from "./chip8.js";
+
+const WIDTH = 64;
+const HEIGHT = 32;
+const MEMORY_SIZE = 4096;
+// About 700 instructions a second, spread over 60 frames. Games from
+// the list set their own speed.
+const DEFAULT_STEPS_PER_FRAME = 11;
+const FRAME_MS = 1000 / 60;
+
+// The beep. A few milliseconds of fade stops the speaker from clicking.
+const TONE_TYPE = "square";
+const TONE_HZ = 440;
+const VOLUME = 0.1;
+const FADE_SECONDS = 0.005;
+
+// How many instructions step back can undo.
+const HISTORY_LENGTH = 1024;
+// The instruction tile shows a window of rows around PC.
+const INSTRUCTION_ROWS = 32;
+const ROWS_BEFORE_PC = 6;
+const BYTES_PER_MEMORY_ROW = 8;
+
+// In the order of enum chip8_error.
+const ERRORS = [
+    "no error",
+    "stack overflow",
+    "stack underflow",
+    "unknown opcode",
+    "ROM too large",
+];
+
+// The CHIP-8 keypad on the left of a QWERTY keyboard. event.code names
+// the physical key, so the layout is the same on every keyboard.
+const KEYS = {
+    Digit1: 0x1,
+    Digit2: 0x2,
+    Digit3: 0x3,
+    Digit4: 0xc,
+    KeyQ: 0x4,
+    KeyW: 0x5,
+    KeyE: 0x6,
+    KeyR: 0xd,
+    KeyA: 0x7,
+    KeyS: 0x8,
+    KeyD: 0x9,
+    KeyF: 0xe,
+    KeyZ: 0xa,
+    KeyX: 0x0,
+    KeyC: 0xb,
+    KeyV: 0xf,
+};
+
+const m = await createChip8();
+const machine = m._web_machine();
+const machineSize = m._web_machine_size();
+
+// Views into the machine. They read its memory in place, so they always
+// show the current values.
+function view(Type, address, length) {
+    return new Type(m.HEAPU8.buffer, address, length);
+}
+const memory = view(Uint8Array, m._web_memory(), MEMORY_SIZE);
+const registers = view(Uint8Array, m._web_registers(), 16);
+const indexRegister = view(Uint16Array, m._web_i(), 1);
+const pc = view(Uint16Array, m._web_pc(), 1);
+const stack = view(Uint16Array, m._web_stack(), 16);
+const sp = view(Uint8Array, m._web_sp(), 1);
+const delayTimer = view(Uint8Array, m._web_delay_timer(), 1);
+const soundTimer = view(Uint8Array, m._web_sound_timer(), 1);
+const display = view(Uint8Array, m._web_display(), WIDTH * HEIGHT);
+const keys = view(Uint8Array, m._web_keys(), 16);
+
+// Space for the disassembler's text, reserved once.
+const TEXT_SIZE = 32;
+const text = m._malloc(TEXT_SIZE);
+const decoder = new TextDecoder();
+
+function disassemble(opcode) {
+    m._chip8_disassemble(opcode, text, TEXT_SIZE);
+    const end = m.HEAPU8.indexOf(0, text);
+    return decoder.decode(m.HEAPU8.subarray(text, end));
+}
+
+function hex(value, digits) {
+    return value.toString(16).toUpperCase().padStart(digits, "0");
+}
+
+const canvas = document.getElementById("screen");
+const context = canvas.getContext("2d");
+const image = context.createImageData(WIDTH, HEIGHT);
+const status = document.getElementById("status");
+const gameList = document.getElementById("game");
+const romInput = document.getElementById("rom");
+const about = document.getElementById("about");
+const gameControls = document.getElementById("game-controls");
+const quirkList = document.getElementById("quirks");
+const gameQuirks = quirkList.querySelector('[value="game"]');
+const runButton = document.getElementById("run");
+const stepBackButton = document.getElementById("step-back");
+const stepButton = document.getElementById("step");
+const resetButton = document.getElementById("reset");
+
+const registerCells = [...Array(16).keys()].map((n) =>
+    document.getElementById(`reg-v${n.toString(16)}`),
+);
+const indexCell = document.getElementById("reg-i");
+const pcCell = document.getElementById("reg-pc");
+const spCell = document.getElementById("reg-sp");
+const delayCell = document.getElementById("reg-dt");
+const soundCell = document.getElementById("reg-st");
+
+const keyButtons = [];
+for (const button of document.querySelectorAll(".keypad button")) {
+    keyButtons[parseInt(button.dataset.key, 16)] = button;
+}
+
+// The rows of the stack, instruction and memory tiles are made once.
+// Each frame only changes their text.
+function makeRows(list, count, tag = "li") {
+    return [...Array(count)].map(() =>
+        list.appendChild(document.createElement(tag)),
+    );
+}
+const stackRows = makeRows(document.getElementById("stack"), 16);
+const instructionRows = makeRows(
+    document.getElementById("instructions"),
+    INSTRUCTION_ROWS,
+);
+
+// One span per byte, so a frame only rewrites the bytes that changed.
+const memoryBytes = [];
+const memoryTile = document.getElementById("memory");
+for (let row = 0; row < MEMORY_SIZE; row += BYTES_PER_MEMORY_ROW) {
+    const line = memoryTile.appendChild(document.createElement("div"));
+    const address = line.appendChild(document.createElement("span"));
+    address.className = "address";
+    address.textContent = `0x${hex(row, 3)}`;
+    for (let n = 0; n < BYTES_PER_MEMORY_ROW; n++) {
+        line.append(" ");
+        memoryBytes.push(line.appendChild(document.createElement("span")));
+    }
+}
+const shownBytes = new Int16Array(MEMORY_SIZE).fill(-1);
+
+// Programs start at 0x200, so the memory tile opens there instead of
+// at the empty space before it.
+function showProgramStart() {
+    const scroller = memoryTile.parentElement;
+    const row = memoryBytes[0x200].parentElement;
+    scroller.scrollTop +=
+        row.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+}
+
+let markedBytes = [];
+
+// The games from the CHIP-8 Community Archive, with the speed and
+// quirks each one was made for.
+const games = await (await fetch("games.json")).json();
+games.forEach((game, index) => {
+    gameList.add(new Option(game.title, index));
+});
+
+let currentRom = null;
+let paused = true;
+let looping = false;
+let stepsPerFrame = DEFAULT_STEPS_PER_FRAME;
+// Steps run since the last timer tick.
+let stepInFrame = 0;
+let lastTime = 0;
+let lag = 0;
+
+let audio = null;
+let volume = null;
+let beeping = false;
+
+// --- Step back ---
+
+// A ring of snapshots, one taken before each instruction. All of the
+// machine's state is in the struct, so a snapshot is a copy of its
+// bytes. stepInFrame lives in JavaScript, so it is saved alongside.
+const history = new Uint8Array(HISTORY_LENGTH * machineSize);
+const historySteps = new Uint32Array(HISTORY_LENGTH);
+let historyStart = 0;
+let historyCount = 0;
+
+function saveSnapshot() {
+    const slot = (historyStart + historyCount) % HISTORY_LENGTH;
+    history.set(
+        m.HEAPU8.subarray(machine, machine + machineSize),
+        slot * machineSize,
+    );
+    historySteps[slot] = stepInFrame;
+    if (historyCount < HISTORY_LENGTH) {
+        historyCount++;
+    } else {
+        historyStart = (historyStart + 1) % HISTORY_LENGTH;
+    }
+}
+
+// Keys held right now stay held, instead of taking the old state.
+function restoreSnapshot() {
+    if (historyCount === 0) {
+        return;
+    }
+    const held = keys.slice();
+    historyCount--;
+    const slot = (historyStart + historyCount) % HISTORY_LENGTH;
+    m.HEAPU8.set(
+        history.subarray(slot * machineSize, (slot + 1) * machineSize),
+        machine,
+    );
+    stepInFrame = historySteps[slot];
+    keys.set(held);
+}
+
+// --- Sound ---
+
+// Browsers only allow sound after the person interacts with the page,
+// so this runs when a ROM is chosen. The tone plays all the time, and
+// the volume turns it on and off: an oscillator can only start once.
+function startAudio() {
+    if (audio) {
+        audio.resume();
+        return;
+    }
+    audio = new AudioContext();
+    const tone = new OscillatorNode(audio, {
+        type: TONE_TYPE,
+        frequency: TONE_HZ,
+    });
+    volume = new GainNode(audio, { gain: 0 });
+    tone.connect(volume).connect(audio.destination);
+    tone.start();
+}
+
+function setBeep(on) {
+    if (on === beeping || !audio) {
+        return;
+    }
+    beeping = on;
+    volume.gain.setTargetAtTime(
+        on ? VOLUME : 0,
+        audio.currentTime,
+        FADE_SECONDS,
+    );
+}
+
+// --- Running ---
+
+// "Game settings" applies the game's own quirks. The other choices are
+// presets, numbered as in enum chip8_platform.
+function applyQuirks() {
+    const game = currentRom?.game;
+    if (quirkList.value === "game" && game) {
+        const q = game.quirks;
+        m._web_set_quirks(
+            q.vf_reset,
+            q.memory_increment,
+            q.display_wait,
+            q.clipping,
+            q.shift_vx,
+            q.jump_vx,
+        );
+    } else {
+        m._web_set_platform(Number(quirkList.value));
+    }
+}
+
+// A game from the list brings its own speed and quirks. A ROM file
+// runs at the default speed.
+function loadRom(bytes, game = null) {
+    currentRom = { bytes, game };
+    m._chip8_init(machine);
+    m._chip8_seed(machine, crypto.getRandomValues(new Uint32Array(1))[0]);
+    applyQuirks();
+    stepsPerFrame = game ? game.stepsPerFrame : DEFAULT_STEPS_PER_FRAME;
+    stepInFrame = 0;
+    historyCount = 0;
+
+    // The ROM is copied into the module's memory, so that C can read it.
+    const rom = m._malloc(bytes.length);
+    m.HEAPU8.set(bytes, rom);
+    const error = m._chip8_load_rom(machine, rom, bytes.length);
+    m._free(rom);
+
+    if (error !== 0) {
+        halt(error);
+        return;
+    }
+    status.textContent = "";
+    showProgramStart();
+    setPaused(false);
+}
+
+function setPaused(value) {
+    paused = value;
+    if (paused) {
+        setBeep(false);
+    } else if (!looping) {
+        looping = true;
+        lastTime = performance.now();
+        lag = 0;
+        requestAnimationFrame(frame);
+    }
+    updateButtons();
+    render();
+}
+
+// Pausing on an error keeps the machine as it was, so the debug
+// tiles show what went wrong and step back can undo it.
+function halt(error) {
+    status.textContent = `${ERRORS[error]} at 0x${hex(pc[0], 3)}`;
+    setPaused(true);
+}
+
+// Runs one instruction. The timers tick after every stepsPerFrame
+// instructions, so stepping by hand keeps the same rhythm as running.
+// Returns false if the instruction failed.
+function stepOnce() {
+    saveSnapshot();
+    const error = m._chip8_step(machine);
+    if (error !== 0) {
+        halt(error);
+        return false;
+    }
+    stepInFrame++;
+    if (stepInFrame >= stepsPerFrame) {
+        m._chip8_tick(machine);
+        stepInFrame = 0;
+    }
+    return true;
+}
+
+// Runs instructions up to the next timer tick, which ends a frame.
+function runFrame() {
+    do {
+        if (!stepOnce()) {
+            return false;
+        }
+    } while (stepInFrame !== 0);
+    return true;
+}
+
+// requestAnimationFrame follows the screen's refresh rate, which may be
+// 60, 120 or 144 Hz. Counting the time that has passed keeps the machine
+// at 60 frames a second on any screen.
+function frame(time) {
+    if (paused) {
+        looping = false;
+        return;
+    }
+    lag += time - lastTime;
+    lastTime = time;
+    // After a long pause, such as a hidden tab, carry on instead of
+    // running every missed frame at once.
+    if (lag > 250) {
+        lag = FRAME_MS;
+    }
+    while (lag >= FRAME_MS) {
+        lag -= FRAME_MS;
+        if (!runFrame()) {
+            break;
+        }
+    }
+    if (paused) {
+        looping = false;
+        return;
+    }
+    render();
+    setBeep(soundTimer[0] > 0);
+    requestAnimationFrame(frame);
+}
+
+// --- Drawing ---
+
+function render() {
+    drawDisplay();
+    renderCpu();
+    renderStack();
+    renderInstructions();
+    renderMemory();
+    renderKeypad();
+}
+
+function drawDisplay() {
+    for (let n = 0; n < display.length; n++) {
+        const value = display[n] ? 255 : 0;
+        image.data[n * 4] = value;
+        image.data[n * 4 + 1] = value;
+        image.data[n * 4 + 2] = value;
+        image.data[n * 4 + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+}
+
+function renderCpu() {
+    registerCells.forEach((cell, n) => {
+        cell.textContent = hex(registers[n], 2);
+    });
+    indexCell.textContent = hex(indexRegister[0], 3);
+    pcCell.textContent = hex(pc[0], 3);
+    spCell.textContent = hex(sp[0], 2);
+    delayCell.textContent = hex(delayTimer[0], 2);
+    soundCell.textContent = hex(soundTimer[0], 2);
+}
+
+// Slots below SP hold return addresses. The rest are unused.
+function renderStack() {
+    stackRows.forEach((row, n) => {
+        const used = n < sp[0];
+        row.textContent = `${hex(n, 1)} ${used ? hex(stack[n], 3) : "---"}`;
+        row.classList.toggle("empty", !used);
+    });
+}
+
+// Rows start a few instructions before PC, so the current one sits
+// near the top with what runs next below it.
+function renderInstructions() {
+    const start = Math.max(0, pc[0] - 2 * ROWS_BEFORE_PC);
+    instructionRows.forEach((row, n) => {
+        const address = start + 2 * n;
+        if (address >= MEMORY_SIZE - 1) {
+            row.textContent = "";
+            return;
+        }
+        const high = memory[address];
+        const low = memory[address + 1];
+        row.textContent = `0x${hex(address, 3)} | ${hex(high, 2)} ${hex(low, 2)} | ${disassemble((high << 8) | low)}`;
+        row.classList.toggle("current", address === pc[0]);
+    });
+}
+
+function renderMemory() {
+    for (let n = 0; n < MEMORY_SIZE; n++) {
+        if (memory[n] !== shownBytes[n]) {
+            shownBytes[n] = memory[n];
+            memoryBytes[n].textContent = hex(memory[n], 2);
+        }
+    }
+    for (const span of markedBytes) {
+        span.classList.remove("pc", "i");
+    }
+    const pcBytes = [pc[0], (pc[0] + 1) % MEMORY_SIZE].map(
+        (n) => memoryBytes[n],
+    );
+    const iByte = memoryBytes[indexRegister[0]];
+    pcBytes.forEach((span) => span.classList.add("pc"));
+    iByte.classList.add("i");
+    markedBytes = [...pcBytes, iByte];
+}
+
+function renderKeypad() {
+    keyButtons.forEach((button, key) => {
+        button.classList.toggle("pressed", keys[key] !== 0);
+    });
+}
+
+// --- Controls ---
+
+function updateButtons() {
+    const loaded = currentRom !== null;
+    runButton.disabled = !loaded;
+    runButton.textContent = paused ? "▶︎" : "⏸︎";
+    const label = paused ? "Run" : "Pause";
+    runButton.setAttribute("aria-label", label);
+    runButton.title = label;
+    stepButton.disabled = !loaded || !paused;
+    stepBackButton.disabled = !loaded || !paused || historyCount === 0;
+    resetButton.disabled = !loaded;
+}
+
+runButton.addEventListener("click", () => {
+    status.textContent = "";
+    setPaused(!paused);
+});
+
+stepButton.addEventListener("click", () => {
+    stepOnce();
+    updateButtons();
+    render();
+});
+
+stepBackButton.addEventListener("click", () => {
+    restoreSnapshot();
+    status.textContent = "";
+    updateButtons();
+    render();
+});
+
+resetButton.addEventListener("click", () => {
+    loadRom(currentRom.bytes, currentRom.game);
+});
+
+// Each list gives up focus once used. A focused list would otherwise
+// take game keys as typing: S jumps to the next game starting with S.
+quirkList.addEventListener("change", () => {
+    quirkList.blur();
+    if (currentRom) {
+        applyQuirks();
+    }
+});
+
+gameList.addEventListener("change", async () => {
+    gameList.blur();
+    romInput.value = "";
+    if (gameList.value === "") {
+        return;
+    }
+    startAudio();
+    const game = games[gameList.value];
+    about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
+    gameControls.textContent = game.controls ?? "";
+    gameQuirks.hidden = false;
+    quirkList.value = "game";
+    const response = await fetch(`roms/${game.file}`);
+    loadRom(new Uint8Array(await response.arrayBuffer()), game);
+});
+
+romInput.addEventListener("change", async () => {
+    romInput.blur();
+    const file = romInput.files[0];
+    if (file) {
+        startAudio();
+        gameList.value = "";
+        about.textContent = "";
+        gameControls.textContent = "";
+        gameQuirks.hidden = true;
+        if (quirkList.value === "game") {
+            quirkList.value = "0";
+        }
+        loadRom(new Uint8Array(await file.arrayBuffer()));
+    }
+});
+
+// A hidden tab stops requestAnimationFrame, which would leave a beep
+// playing. The next frame turns it back on if it is still due.
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        setBeep(false);
+    }
+});
+
+// --- Keys ---
+
+function setKey(key, pressed) {
+    m._chip8_set_key(machine, key, pressed);
+    renderKeypad();
+}
+
+document.addEventListener("keydown", (event) => {
+    if (event.code in KEYS) {
+        setKey(KEYS[event.code], true);
+    }
+});
+
+document.addEventListener("keyup", (event) => {
+    if (event.code in KEYS) {
+        setKey(KEYS[event.code], false);
+    }
+});
+
+// Pointer capture keeps a press on its key until the finger or mouse
+// lifts, even if it slides off the button.
+keyButtons.forEach((button, key) => {
+    button.addEventListener("pointerdown", (event) => {
+        setKey(key, true);
+        button.setPointerCapture(event.pointerId);
+    });
+    for (const type of ["pointerup", "pointercancel"]) {
+        button.addEventListener(type, () => setKey(key, false));
+    }
+});
+
+// The font is in memory from the start, so the tiles have something
+// to show before a ROM is chosen.
+m._chip8_init(machine);
+updateButtons();
+render();
+showProgramStart();

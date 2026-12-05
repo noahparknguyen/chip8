@@ -1,0 +1,339 @@
+/* Placeholder theme. Text colours keep at least 6:1 contrast
+   against the panels, and control borders at least 3:1. */
+:root {
+    --page: #06080b;
+    --panel: #0d1117;
+    --control: #161b22;
+    --frame: #30363d;
+    --control-border: #6e7681;
+    --text: #c9d1d9;
+    --dim: #8b949e;
+    --accent: #3fb950;
+    --gap: 0.5rem;
+    /* The display's share of the screen height. Its width follows,
+       since the display is twice as wide as it is tall. On short
+       screens, 30rem stays free for the tiles below it. */
+    --display-height: min(50dvh, 100dvh - 30rem);
+    /* The right column fits a 30-character instruction row. */
+    --side-width: 32ch;
+
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font:
+        0.875rem / 1.4 ui-monospace,
+        "Cascadia Mono",
+        "DejaVu Sans Mono",
+        monospace;
+}
+
+/* The grid fills the screen height, and is only as wide as its
+   columns: the display on the left, a fixed column on the right. */
+.layout {
+    display: grid;
+    grid-template-columns: repeat(3, auto) var(--side-width);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "display display display instructions"
+        "controls controls controls instructions"
+        "cpu stack keypad memory"
+        "game game game memory";
+    gap: var(--gap);
+    width: fit-content;
+    height: 100dvh;
+    margin-inline: auto;
+    padding: var(--gap);
+}
+
+/* Each tile is a window with a title bar. min-height: 0 lets a tile
+   shrink to its grid row and scroll, instead of growing to fit
+   everything inside it. */
+.tile {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--panel);
+    border: 1px solid var(--frame);
+}
+
+.tile h2 {
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--frame);
+    color: var(--dim);
+    font-size: inherit;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.tile-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.5rem;
+}
+
+.display {
+    grid-area: display;
+}
+.controls {
+    grid-area: controls;
+}
+.cpu {
+    grid-area: cpu;
+}
+.stack {
+    grid-area: stack;
+}
+.keypad {
+    grid-area: keypad;
+}
+.game {
+    grid-area: game;
+}
+.instructions {
+    grid-area: instructions;
+}
+.memory {
+    grid-area: memory;
+}
+
+/* The instruction and memory lists are long. contain: size stops
+   them from stretching the rows they span, so these tiles take
+   the height the other tiles set and scroll inside it. */
+.instructions,
+.memory {
+    contain: size;
+}
+
+/* The display is sized by height, so its width follows. */
+#screen {
+    display: block;
+    width: calc(var(--display-height) * 2);
+    height: auto;
+    /* The canvas is 64 by 32 pixels, scaled up without blurring. */
+    image-rendering: pixelated;
+    background: black;
+}
+
+/* When the tiles below are wider than the display, the canvas sits
+   in the middle of a black tile. */
+.display .tile-body {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: black;
+}
+
+/* The controls wrap onto a second line when the display is narrow.
+   Stretching gives every control on a line the same height. */
+.controls .tile-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--gap);
+}
+
+button,
+select,
+.file-button {
+    padding: 0.25rem 0.5rem;
+    background: var(--control);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    font: inherit;
+}
+
+button:disabled,
+select:disabled {
+    color: var(--dim);
+    border-color: var(--frame);
+}
+
+button:focus-visible,
+select:focus-visible,
+.file-button:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* The file input stays in the page, so it can still take keyboard
+   focus, but only its label is drawn. */
+.file-button input,
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.file-button {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+/* Pushes the quirk list to the right end of the controls. */
+.spacer {
+    flex: 1;
+}
+
+/* The registers four to a row, then I, PC, SP, DT and ST on a row
+   of their own. */
+.cpu dl {
+    display: grid;
+    grid-template-columns: repeat(4, auto auto);
+    justify-content: start;
+    gap: 0 1ch;
+    margin: 0;
+}
+
+.cpu dl + dl {
+    grid-template-columns: repeat(5, auto auto);
+    margin-top: 0.5rem;
+}
+
+.cpu dd {
+    margin-right: 1ch;
+}
+
+.cpu dt {
+    color: var(--dim);
+}
+
+.cpu dd {
+    margin-left: 0;
+}
+
+/* Two columns of eight, so all 16 slots fit without scrolling. */
+.stack ol {
+    columns: 2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.keypad .tile-body {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+}
+
+/* Each key shows the CHIP-8 key and, below it, the keyboard key. */
+.keypad button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 3ch;
+    line-height: 1.1;
+}
+
+.keypad small {
+    color: var(--dim);
+}
+
+/* Long descriptions wrap to the width set by the other tiles,
+   instead of widening the whole layout. */
+.game {
+    contain: inline-size;
+}
+
+.game p {
+    margin: 0;
+}
+
+.game p + p {
+    margin-top: 0.25rem;
+}
+
+#status {
+    color: var(--accent);
+}
+
+.instructions ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: pre;
+}
+
+#memory {
+    white-space: pre;
+}
+
+.address {
+    color: var(--dim);
+}
+
+/* The instruction at PC, and the bytes at PC and I in memory. */
+.instructions .current {
+    background: var(--control);
+    color: var(--accent);
+}
+
+#memory .pc {
+    background: var(--accent);
+    color: var(--page);
+}
+
+#memory .i {
+    outline: 1px solid var(--accent);
+}
+
+.stack .empty {
+    color: var(--dim);
+}
+
+/* A held key lights up. touch-action stops a held finger from
+   scrolling or zooming the page. */
+.keypad button {
+    touch-action: none;
+    user-select: none;
+}
+
+.keypad button.pressed {
+    background: var(--accent);
+    color: var(--page);
+}
+
+.keypad button.pressed small {
+    color: inherit;
+}
+
+/* One column, display first, and the page scrolls. The script
+   below switches to it once the grid no longer fits the window. */
+.layout.stacked {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+        "display"
+        "controls"
+        "keypad"
+        "game"
+        "cpu"
+        "stack"
+        "instructions"
+        "memory";
+    width: auto;
+    height: auto;
+}
+
+.stacked #screen {
+    width: 100%;
+}
+
+.stacked .instructions,
+.stacked .memory {
+    height: 50dvh;
+}
