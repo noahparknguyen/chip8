@@ -5,34 +5,491 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>CHIP-8</title>
         <style>
-            /* The canvas is 64 by 32 pixels, scaled up without blurring. */
-            canvas {
-                width: 100%;
-                max-width: 640px;
+            /* Placeholder theme. Text colours keep at least 6:1 contrast
+               against the panels, and control borders at least 3:1. */
+            :root {
+                --page: #06080b;
+                --panel: #0d1117;
+                --control: #161b22;
+                --frame: #30363d;
+                --control-border: #6e7681;
+                --text: #c9d1d9;
+                --dim: #8b949e;
+                --accent: #3fb950;
+                --gap: 0.5rem;
+                /* The display's share of the screen height. Its width follows,
+                   since the display is twice as wide as it is tall. On short
+                   screens, 30rem stays free for the tiles below it. */
+                --display-height: min(50dvh, 100dvh - 30rem);
+                /* The right column fits a 30-character instruction row. */
+                --side-width: 32ch;
+
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--page);
+                color: var(--text);
+                font:
+                    0.875rem / 1.4 ui-monospace,
+                    "Cascadia Mono",
+                    "DejaVu Sans Mono",
+                    monospace;
+            }
+
+            /* The grid fills the screen height, and is only as wide as its
+               columns: the display on the left, a fixed column on the right. */
+            .layout {
+                display: grid;
+                grid-template-columns: repeat(3, auto) var(--side-width);
+                grid-template-rows: auto auto minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "display display display instructions"
+                    "controls controls controls instructions"
+                    "cpu stack keypad memory"
+                    "game game game memory";
+                gap: var(--gap);
+                width: fit-content;
+                height: 100dvh;
+                margin-inline: auto;
+                padding: var(--gap);
+            }
+
+            /* Each tile is a window with a title bar. min-height: 0 lets a tile
+               shrink to its grid row and scroll, instead of growing to fit
+               everything inside it. */
+            .tile {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                background: var(--panel);
+                border: 1px solid var(--frame);
+            }
+
+            .tile h2 {
+                margin: 0;
+                padding: 0.25rem 0.5rem;
+                border-bottom: 1px solid var(--frame);
+                color: var(--dim);
+                font-size: inherit;
+                font-weight: normal;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+            }
+
+            .tile-body {
+                flex: 1;
+                min-height: 0;
+                overflow: auto;
+                padding: 0.5rem;
+            }
+
+            .display {
+                grid-area: display;
+            }
+            .controls {
+                grid-area: controls;
+            }
+            .cpu {
+                grid-area: cpu;
+            }
+            .stack {
+                grid-area: stack;
+            }
+            .keypad {
+                grid-area: keypad;
+            }
+            .game {
+                grid-area: game;
+            }
+            .instructions {
+                grid-area: instructions;
+            }
+            .memory {
+                grid-area: memory;
+            }
+
+            /* The display is sized by height, so its width follows. On a narrow
+               window it is capped by width instead, leaving room for the right
+               column. */
+            #screen {
+                display: block;
+                width: min(
+                    calc(var(--display-height) * 2),
+                    calc(100vw - var(--side-width) - 4 * var(--gap) - 2px)
+                );
+                height: auto;
+                /* The canvas is 64 by 32 pixels, scaled up without blurring. */
                 image-rendering: pixelated;
                 background: black;
+            }
+
+            /* When the tiles below are wider than the display, the canvas sits
+               in the middle of a black tile. */
+            .display .tile-body {
+                display: grid;
+                place-items: center;
+                padding: 0;
+                background: black;
+            }
+
+            /* The controls wrap onto a second line when the display is narrow. */
+            .controls .tile-body {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: var(--gap);
+            }
+
+            button,
+            select,
+            .file-button {
+                padding: 0.25rem 0.5rem;
+                background: var(--control);
+                color: var(--text);
+                border: 1px solid var(--control-border);
+                font: inherit;
+            }
+
+            button:disabled,
+            select:disabled {
+                color: var(--dim);
+                border-color: var(--frame);
+            }
+
+            button:focus-visible,
+            select:focus-visible,
+            .file-button:has(input:focus-visible) {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+
+            /* The file input stays in the page, so it can still take keyboard
+               focus, but only its label is drawn. */
+            .file-button input,
+            .visually-hidden {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+
+            .file-button {
+                cursor: pointer;
+            }
+
+            /* Pushes the quirk list to the right end of the controls. */
+            .spacer {
+                flex: 1;
+            }
+
+            /* Three short lists side by side: V0 to V7, V8 to VF, and the
+               rest. Eight rows fit on short screens without scrolling. */
+            .cpu .tile-body {
+                display: flex;
+                gap: 3ch;
+            }
+
+            .cpu dl {
+                display: grid;
+                grid-template-columns: auto auto;
+                align-content: start;
+                gap: 0 1ch;
+                margin: 0;
+            }
+
+            .cpu dt {
+                color: var(--dim);
+            }
+
+            .cpu dd {
+                margin: 0;
+            }
+
+            /* Two columns of eight, so all 16 slots fit without scrolling. */
+            .stack ol {
+                columns: 2;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            .keypad .tile-body {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.25rem;
+            }
+
+            /* Each key shows the CHIP-8 key and, below it, the keyboard key. */
+            .keypad button {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                min-width: 3ch;
+                line-height: 1.1;
+            }
+
+            .keypad small {
+                color: var(--dim);
+            }
+
+            /* Long descriptions wrap to the width set by the other tiles,
+               instead of widening the whole layout. */
+            .game {
+                contain: inline-size;
+            }
+
+            .game p {
+                margin: 0;
+            }
+
+            .game p + p {
+                margin-top: 0.25rem;
+            }
+
+            #status {
+                color: var(--accent);
+            }
+
+            .memory pre,
+            .instructions pre {
+                margin: 0;
+                font: inherit;
+            }
+
+            /* Phones and portrait screens: one column, display first, and the
+               page scrolls. */
+            @media (orientation: portrait) {
+                .layout {
+                    grid-template-columns: 1fr;
+                    grid-template-rows: none;
+                    grid-template-areas:
+                        "display"
+                        "controls"
+                        "keypad"
+                        "game"
+                        "cpu"
+                        "stack"
+                        "instructions"
+                        "memory";
+                    width: auto;
+                    height: auto;
+                }
+
+                #screen {
+                    width: 100%;
+                }
+
+                .instructions,
+                .memory {
+                    max-height: 50dvh;
+                }
             }
         </style>
     </head>
     <body>
-        <h1>CHIP-8</h1>
-        <label
-            >Game
-            <select id="game">
-                <option value="">Choose a game</option>
-            </select>
-        </label>
-        <label>ROM <input id="rom" type="file" /></label>
-        <p id="about"></p>
-        <p id="controls"></p>
-        <canvas
-            id="screen"
-            width="64"
-            height="32"
-            role="img"
-            aria-label="CHIP-8 display"
-        ></canvas>
-        <p id="status"></p>
+        <main class="layout">
+            <h1 class="visually-hidden">CHIP-8</h1>
+
+            <section class="tile display" aria-labelledby="display-title">
+                <h2 id="display-title">CHIP-8</h2>
+                <div class="tile-body">
+                    <canvas
+                        id="screen"
+                        width="64"
+                        height="32"
+                        role="img"
+                        aria-label="CHIP-8 display"
+                    ></canvas>
+                </div>
+            </section>
+
+            <section class="tile controls" aria-labelledby="controls-title">
+                <h2 id="controls-title">Controls</h2>
+                <div class="tile-body">
+                    <select id="game" aria-label="Game">
+                        <option value="">Choose a game</option>
+                    </select>
+                    <label class="file-button"
+                        >Open ROM <input id="rom" type="file"
+                    /></label>
+                    <!-- Placeholders until the debugger is wired up. U+FE0E
+                         asks for the text form of each symbol, not an emoji. -->
+                    <button
+                        type="button"
+                        aria-label="Pause"
+                        title="Pause"
+                        disabled
+                    >
+                        &#x23F8;&#xFE0E;
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Step back"
+                        title="Step back"
+                        disabled
+                    >
+                        &#x23EE;&#xFE0E;
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Step"
+                        title="Step"
+                        disabled
+                    >
+                        &#x23ED;&#xFE0E;
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Reset"
+                        title="Reset"
+                        disabled
+                    >
+                        &#x27F2;&#xFE0E;
+                    </button>
+                    <span class="spacer"></span>
+                    <select aria-label="Quirks" disabled>
+                        <option>COSMAC VIP</option>
+                        <option>SUPER-CHIP (modern)</option>
+                        <option>SUPER-CHIP (legacy)</option>
+                        <option>XO-CHIP</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="tile cpu" aria-labelledby="cpu-title">
+                <h2 id="cpu-title">CPU</h2>
+                <div class="tile-body">
+                    <dl>
+                        <dt>V0</dt>
+                        <dd>--</dd>
+                        <dt>V1</dt>
+                        <dd>--</dd>
+                        <dt>V2</dt>
+                        <dd>--</dd>
+                        <dt>V3</dt>
+                        <dd>--</dd>
+                        <dt>V4</dt>
+                        <dd>--</dd>
+                        <dt>V5</dt>
+                        <dd>--</dd>
+                        <dt>V6</dt>
+                        <dd>--</dd>
+                        <dt>V7</dt>
+                        <dd>--</dd>
+                    </dl>
+                    <dl>
+                        <dt>V8</dt>
+                        <dd>--</dd>
+                        <dt>V9</dt>
+                        <dd>--</dd>
+                        <dt>VA</dt>
+                        <dd>--</dd>
+                        <dt>VB</dt>
+                        <dd>--</dd>
+                        <dt>VC</dt>
+                        <dd>--</dd>
+                        <dt>VD</dt>
+                        <dd>--</dd>
+                        <dt>VE</dt>
+                        <dd>--</dd>
+                        <dt>VF</dt>
+                        <dd>--</dd>
+                    </dl>
+                    <dl>
+                        <dt>I</dt>
+                        <dd>---</dd>
+                        <dt>PC</dt>
+                        <dd>---</dd>
+                        <dt>SP</dt>
+                        <dd>--</dd>
+                        <dt>DT</dt>
+                        <dd>--</dd>
+                        <dt>ST</dt>
+                        <dd>--</dd>
+                    </dl>
+                </div>
+            </section>
+
+            <section class="tile stack" aria-labelledby="stack-title">
+                <h2 id="stack-title">Stack</h2>
+                <div class="tile-body">
+                    <ol>
+                        <li>0 ---</li>
+                        <li>1 ---</li>
+                        <li>2 ---</li>
+                        <li>3 ---</li>
+                        <li>4 ---</li>
+                        <li>5 ---</li>
+                        <li>6 ---</li>
+                        <li>7 ---</li>
+                        <li>8 ---</li>
+                        <li>9 ---</li>
+                        <li>A ---</li>
+                        <li>B ---</li>
+                        <li>C ---</li>
+                        <li>D ---</li>
+                        <li>E ---</li>
+                        <li>F ---</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section class="tile keypad" aria-labelledby="keypad-title">
+                <h2 id="keypad-title">Keypad</h2>
+                <div class="tile-body">
+                    <button type="button">1<small>1</small></button>
+                    <button type="button">2<small>2</small></button>
+                    <button type="button">3<small>3</small></button>
+                    <button type="button">C<small>4</small></button>
+                    <button type="button">4<small>Q</small></button>
+                    <button type="button">5<small>W</small></button>
+                    <button type="button">6<small>E</small></button>
+                    <button type="button">D<small>R</small></button>
+                    <button type="button">7<small>A</small></button>
+                    <button type="button">8<small>S</small></button>
+                    <button type="button">9<small>D</small></button>
+                    <button type="button">E<small>F</small></button>
+                    <button type="button">A<small>Z</small></button>
+                    <button type="button">0<small>X</small></button>
+                    <button type="button">B<small>C</small></button>
+                    <button type="button">F<small>V</small></button>
+                </div>
+            </section>
+
+            <section class="tile game" aria-labelledby="game-title">
+                <h2 id="game-title">Game</h2>
+                <div class="tile-body">
+                    <p id="about">Choose a game or open a ROM.</p>
+                    <p id="game-controls"></p>
+                    <p id="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section
+                class="tile instructions"
+                aria-labelledby="instructions-title"
+            >
+                <h2 id="instructions-title">Instructions</h2>
+                <div class="tile-body">
+                    <pre>0x200 | -- -- | ---</pre>
+                </div>
+            </section>
+
+            <section class="tile memory" aria-labelledby="memory-title">
+                <h2 id="memory-title">Memory</h2>
+                <div class="tile-body">
+                    <pre>0x000 -- -- -- -- -- -- -- --</pre>
+                </div>
+            </section>
+        </main>
 
         <script type="module">
             import createChip8 from "./chip8.js";
@@ -104,7 +561,7 @@
             const gameList = document.getElementById("game");
             const romInput = document.getElementById("rom");
             const about = document.getElementById("about");
-            const controls = document.getElementById("controls");
+            const gameControls = document.getElementById("game-controls");
 
             // The games from the CHIP-8 Community Archive, with the speed and
             // quirks each one was made for.
@@ -263,7 +720,7 @@
                 startAudio();
                 const game = games[gameList.value];
                 about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
-                controls.textContent = game.controls ?? "";
+                gameControls.textContent = game.controls ?? "";
                 const response = await fetch(`roms/${game.file}`);
                 loadRom(new Uint8Array(await response.arrayBuffer()), game);
             });
@@ -275,7 +732,7 @@
                     startAudio();
                     gameList.value = "";
                     about.textContent = "";
-                    controls.textContent = "";
+                    gameControls.textContent = "";
                     loadRom(new Uint8Array(await file.arrayBuffer()));
                 }
             });
