@@ -193,6 +193,10 @@ select,
     color: var(--text);
     border: 1px solid var(--control-border);
     font: inherit;
+}
+
+button,
+.file-button {
     cursor: pointer;
 }
 
@@ -200,6 +204,9 @@ button:disabled,
 select:disabled {
     color: var(--dim);
     border-color: var(--frame);
+}
+
+button:disabled {
     cursor: default;
 }
 
