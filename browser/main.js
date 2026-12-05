@@ -687,16 +687,32 @@ document.addEventListener("keyup", (event) => {
     }
 });
 
-// Pointer capture keeps a press on its key until the finger or mouse
-// lifts, even if it slides off the button.
+// Space and Enter work a focused key from the keyboard.
+function isPressKey(event) {
+    return event.key === " " || event.key === "Enter";
+}
+
+// Each on-screen key is held for as long as the finger, mouse, Space or
+// Enter is. Pointer capture keeps a press on its key even if it slides
+// off the button, and a key lets go if focus moves away while held.
 keyButtons.forEach((button, key) => {
     button.addEventListener("pointerdown", (event) => {
         setKey(key, true);
         button.setPointerCapture(event.pointerId);
     });
-    for (const type of ["pointerup", "pointercancel"]) {
+    for (const type of ["pointerup", "pointercancel", "blur"]) {
         button.addEventListener(type, () => setKey(key, false));
     }
+    button.addEventListener("keydown", (event) => {
+        if (isPressKey(event) && !event.repeat) {
+            setKey(key, true);
+        }
+    });
+    button.addEventListener("keyup", (event) => {
+        if (isPressKey(event)) {
+            setKey(key, false);
+        }
+    });
 });
 
 // The font is in memory from the start, so the tiles have something
