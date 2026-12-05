@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,16 +16,6 @@
         <link rel="icon" href="favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="apple-touch-icon.png" />
         <link rel="stylesheet" href="style.css" />
-        <!-- The font is fetched alongside the stylesheet, instead of once
-             the browser finds text that needs it. Fonts are always fetched
-             in CORS mode, so the preload needs crossorigin to be reused. -->
-        <link
-            rel="preload"
-            href="fonts/Inconsolata-Regular.woff2"
-            as="font"
-            type="font/woff2"
-            crossorigin
-        />
         <!-- Applies the saved palette before the page is first drawn, so it
              never flashes the default one. Reading localStorage throws when
              the browser blocks storage, and then the default stays. -->
@@ -73,11 +63,11 @@
                         id="run"
                         class="icon"
                         type="button"
-                        aria-label="Pause"
-                        title="Pause"
+                        aria-label="Run"
+                        title="Run"
                         disabled
                     >
-                        &#x23F8;&#xFE0E;
+                        &#x25B6;&#xFE0E;
                     </button>
                     <button
                         id="step-back"
@@ -119,9 +109,8 @@
                         title="Mute"
                         aria-pressed="false"
                     ></button>
-                    <span class="spacer"></span>
                     <!-- The values match enum chip8_platform. -->
-                    <select id="quirks" aria-label="Quirks">
+                    <select id="quirks" aria-label="Quirks" title="Quirks">
                         <option value="game" hidden>Game's quirks</option>
                         <option value="0">COSMAC VIP</option>
                         <option value="1">SUPER-CHIP (modern)</option>
@@ -129,7 +118,7 @@
                         <option value="3">XO-CHIP</option>
                     </select>
                     <!-- The values match data-palette in style.css. -->
-                    <select id="palette" aria-label="Palette">
+                    <select id="palette" aria-label="Palette" title="Palette">
                         <option value="endgame">ST 1-Bit Endgame</option>
                         <option value="obra-dinn">Obra Dinn IBM 8503</option>
                         <option value="monitor-glow">1bit Monitor Glow</option>
