@@ -87,8 +87,8 @@ void chip8_set_key(struct chip8 *c, uint8_t key, bool pressed);
 // new frame. Call it once per 60 Hz frame from the frontend.
 void chip8_tick(struct chip8 *c);
 
-// Runs one instruction. Once an error is set, the machine halts and every
-// call returns that error.
+// Runs one instruction. If it fails, pc is left on the failing instruction.
+// Once an error is set, the machine halts and every call returns that error.
 enum chip8_error chip8_step(struct chip8 *c);
 
 // Returns the quirk settings of a platform.

@@ -110,13 +110,10 @@ int main(int argc, char *argv[]) {
 
   struct timespec next_frame;
   clock_gettime(CLOCK_MONOTONIC, &next_frame);
-  uint16_t error_address = 0;
   bool was_playing = false;
 
   while (running && c.error == CHIP8_OK) {
     for (int step = 0; step < STEPS_PER_FRAME; step++) {
-      // Saved first, because a failing instruction may already have changed pc.
-      error_address = c.pc;
       if (chip8_step(&c) != CHIP8_OK) {
         break;
       }
@@ -137,7 +134,7 @@ int main(int argc, char *argv[]) {
 
   fputs(SHOW_CURSOR, stdout);
   if (c.error != CHIP8_OK) {
-    fprintf(stderr, "%s at 0x%03X\n", error_message(c.error), error_address);
+    fprintf(stderr, "%s at 0x%03X\n", error_message(c.error), c.pc);
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;

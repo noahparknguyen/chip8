@@ -571,7 +571,13 @@ enum chip8_error chip8_step(struct chip8 *c) {
   if (c->error != CHIP8_OK) {
     return c->error;
   }
+  uint16_t start = c->pc;
   uint16_t raw = fetch(c);
   decode(c, raw);
+  // A failing instruction changes nothing else, so restoring pc leaves the
+  // machine as it was just before that instruction.
+  if (c->error != CHIP8_OK) {
+    c->pc = start;
+  }
   return c->error;
 }
