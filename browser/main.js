@@ -117,14 +117,11 @@ for (const button of document.querySelectorAll(".keypad button")) {
     keyButtons[parseInt(button.dataset.key, 16)] = button;
 }
 
-// The rows of the stack and memory tiles are made once. Each frame only
-// changes their text.
-function makeRows(list, count, tag = "li") {
-    return [...Array(count)].map(() =>
-        list.appendChild(document.createElement(tag)),
-    );
-}
-const stackRows = makeRows(document.getElementById("stack"), 16);
+// The stack's 16 rows are made once. Each frame only changes their text.
+const stackList = document.getElementById("stack");
+const stackRows = [...Array(16)].map(() =>
+    stackList.appendChild(document.createElement("li")),
+);
 
 // The instruction rows are made to fit their tile, by fitInstructionRows.
 const instructionList = document.getElementById("instructions");
@@ -171,8 +168,6 @@ function followIndex() {
         scrollMemoryTo(indexRegister[0]);
     }
 }
-
-let markedBytes = [];
 
 // The games from the CHIP-8 Community Archive, with the speed and
 // quirks each one was made for.
@@ -525,6 +520,9 @@ function fitInstructionRows() {
     renderInstructions();
 }
 
+// The bytes marked as PC and I, so the next frame can unmark them.
+let markedBytes = [];
+
 function renderMemory() {
     for (let n = 0; n < MEMORY_SIZE; n++) {
         if (memory[n] !== shownBytes[n]) {
@@ -555,7 +553,8 @@ function renderKeypad() {
 function updateButtons() {
     const loaded = currentRom !== null;
     runButton.disabled = !loaded;
-    runButton.textContent = paused ? "▶︎" : "⏸︎";
+    // U+FE0E asks for the text form of each symbol, not an emoji.
+    runButton.textContent = paused ? "\u25B6\uFE0E" : "\u23F8\uFE0E";
     const label = paused ? "Run" : "Pause";
     runButton.setAttribute("aria-label", label);
     runButton.title = label;
@@ -563,7 +562,7 @@ function updateButtons() {
     stepBackButton.disabled = !loaded || !paused || historyCount === 0;
     resetButton.disabled = !loaded;
     // The label stays "Mute", and aria-pressed says whether it is on.
-    muteButton.textContent = muted ? "🔇︎" : "🔊︎";
+    muteButton.textContent = muted ? "\u{1F507}\uFE0E" : "\u{1F50A}\uFE0E";
     muteButton.setAttribute("aria-pressed", muted);
 }
 
