@@ -62,6 +62,8 @@ struct chip8 {
 
   bool frame_started;
 
+  uint32_t random_state;
+
   struct chip8_quirks quirks;
   enum chip8_error error;
 };
@@ -73,6 +75,10 @@ void chip8_init(struct chip8 *c);
 // larger than 3584 bytes is not loaded and halts the machine.
 enum chip8_error chip8_load_rom(struct chip8 *c, const uint8_t *rom,
                                 size_t size);
+
+// Sets the seed for CXNN. Call it after chip8_init. A seed of 0 is replaced
+// with the default, which chip8_init also uses.
+void chip8_seed(struct chip8 *c, uint32_t seed);
 
 // Keys outside 0x0 to 0xF are ignored.
 void chip8_set_key(struct chip8 *c, uint8_t key, bool pressed);

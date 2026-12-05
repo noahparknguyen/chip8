@@ -3,15 +3,17 @@
 
 #include <assert.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 #define PROGRAM_START 0x200
 
 // Addresses are 12 bits wide, so they wrap around after 0xFFF. pc and i always
 // hold a 12-bit address, so only arithmetic that can pass 0xFFF needs a mask.
 #define ADDRESS_MASK 0xFFF
+
+// The seed used until the frontend calls chip8_seed. Any value except 0 works:
+// xorshift turns 0 into 0, so a state of 0 never changes.
+#define DEFAULT_SEED 0x2545F491
 
 static const uint8_t font[] = {
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -56,6 +58,17 @@ static void skip_next(struct chip8 *c) { c->pc = (c->pc + 2) & ADDRESS_MASK; }
 
 static void repeat_instruction(struct chip8 *c) {
   c->pc = (c->pc - 2) & ADDRESS_MASK;
+}
+
+// xorshift32, from George Marsaglia's "Xorshift RNGs" (2003). The state lives
+// in the struct, so a copy of the machine also copies its random sequence.
+static uint8_t random_byte(struct chip8 *c) {
+  uint32_t x = c->random_state;
+  x ^= x << 13;
+  x ^= x >> 17;
+  x ^= x << 5;
+  c->random_state = x;
+  return x >> 24;
 }
 
 // --- Instructions ---
@@ -178,8 +191,7 @@ static void op_bnnn(struct chip8 *c, struct opcode o) {
 
 // CXNN: Set VX to a random number AND NN.
 static void op_cxnn(struct chip8 *c, struct opcode o) {
-  uint8_t random_byte = rand() & 0xFF;
-  c->registers[o.x] = random_byte & o.nn;
+  c->registers[o.x] = random_byte(c) & o.nn;
 }
 
 // DXYN: Draw an N-byte sprite from memory at I to (VX, VY). VF is set to 1 if
@@ -525,11 +537,15 @@ struct chip8_quirks chip8_quirks_for(enum chip8_platform platform) {
 }
 
 void chip8_init(struct chip8 *c) {
-  srand(time(NULL));
   memset(c, 0, sizeof *c);
+  c->random_state = DEFAULT_SEED;
   c->pc = PROGRAM_START;
   memcpy(&c->memory[CHIP8_FONT_START], font, sizeof font);
   c->quirks = chip8_quirks_for(CHIP8_PLATFORM_COSMAC_VIP);
+}
+
+void chip8_seed(struct chip8 *c, uint32_t seed) {
+  c->random_state = seed != 0 ? seed : DEFAULT_SEED;
 }
 
 enum chip8_error chip8_load_rom(struct chip8 *c, const uint8_t *rom,

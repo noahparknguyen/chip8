@@ -21,6 +21,7 @@ Every resource used in the development of this project.
 
 - **[Beej's Guide to C Programming](https://beej.us/guide/bgc/)** by Brian "Beej Jorgensen" Hall. An introduction to the C language.
 - **[C reference](https://en.cppreference.com/w/c)** on cppreference.com. Reference for the C language and standard library.
+- **[Xorshift RNGs](https://doi.org/10.18637/jss.v008.i14)** by George Marsaglia ([CC BY](https://creativecommons.org/licenses/by/3.0/)). The random number generator used by CXNN.
 - **[Warning options](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html)**, **[instrumentation options](https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html)** and **[preprocessor options](https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html)** from the GCC manual. The compiler flags used in the Makefile.
 - **[AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer)** from the Google sanitizers wiki. The memory error detector used in debug builds.
 - **[GNU Make manual](https://www.gnu.org/software/make/manual/html_node/index.html)**, in particular **[automatic variables](https://www.gnu.org/software/make/manual/html_node/Automatic-Variables.html)** and **[prerequisite types](https://www.gnu.org/software/make/manual/html_node/Prerequisite-Types.html)**. The build system.

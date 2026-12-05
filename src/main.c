@@ -99,6 +99,7 @@ int main(int argc, char *argv[]) {
 
   struct chip8 c;
   chip8_init(&c);
+  chip8_seed(&c, (uint32_t)time(NULL));
   if (chip8_load_rom(&c, rom, size) != CHIP8_OK) {
     fprintf(stderr, "%s: %s\n", path, error_message(c.error));
     return EXIT_FAILURE;
