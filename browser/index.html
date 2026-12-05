@@ -4,8 +4,189 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>CHIP-8</title>
+        <style>
+            /* The canvas is 64 by 32 pixels, scaled up without blurring. */
+            canvas {
+                width: 100%;
+                max-width: 640px;
+                image-rendering: pixelated;
+                background: black;
+            }
+        </style>
     </head>
     <body>
         <h1>CHIP-8</h1>
+        <label>ROM <input id="rom" type="file" /></label>
+        <canvas
+            id="screen"
+            width="64"
+            height="32"
+            role="img"
+            aria-label="CHIP-8 display"
+        ></canvas>
+        <p id="status"></p>
+
+        <script type="module">
+            import createChip8 from "./chip8.js";
+
+            const WIDTH = 64;
+            const HEIGHT = 32;
+            // About 700 instructions a second, spread over 60 frames.
+            const STEPS_PER_FRAME = 11;
+            const FRAME_MS = 1000 / 60;
+
+            // In the order of enum chip8_error.
+            const ERRORS = [
+                "no error",
+                "stack overflow",
+                "stack underflow",
+                "unknown opcode",
+                "ROM too large",
+            ];
+
+            // The CHIP-8 keypad on the left of a QWERTY keyboard. event.code names
+            // the physical key, so the layout is the same on every keyboard.
+            const KEYS = {
+                Digit1: 0x1,
+                Digit2: 0x2,
+                Digit3: 0x3,
+                Digit4: 0xc,
+                KeyQ: 0x4,
+                KeyW: 0x5,
+                KeyE: 0x6,
+                KeyR: 0xd,
+                KeyA: 0x7,
+                KeyS: 0x8,
+                KeyD: 0x9,
+                KeyF: 0xe,
+                KeyZ: 0xa,
+                KeyX: 0x0,
+                KeyC: 0xb,
+                KeyV: 0xf,
+            };
+
+            const m = await createChip8();
+            const machine = m._web_machine();
+
+            // Views into the machine. They read its memory in place, so they always
+            // show the current values.
+            const display = new Uint8Array(
+                m.HEAPU8.buffer,
+                m._web_display(),
+                WIDTH * HEIGHT,
+            );
+            const pc = new Uint16Array(m.HEAPU8.buffer, m._web_pc(), 1);
+
+            const canvas = document.getElementById("screen");
+            const context = canvas.getContext("2d");
+            const image = context.createImageData(WIDTH, HEIGHT);
+            const status = document.getElementById("status");
+
+            let running = false;
+            let lastTime = 0;
+            let lag = 0;
+
+            function loadRom(bytes) {
+                m._chip8_init(machine);
+                m._chip8_seed(
+                    machine,
+                    crypto.getRandomValues(new Uint32Array(1))[0],
+                );
+
+                // The ROM is copied into the module's memory, so that C can read it.
+                const rom = m._malloc(bytes.length);
+                m.HEAPU8.set(bytes, rom);
+                const error = m._chip8_load_rom(machine, rom, bytes.length);
+                m._free(rom);
+
+                if (error !== 0) {
+                    stop(error);
+                    return;
+                }
+                status.textContent = "";
+                if (!running) {
+                    running = true;
+                    lastTime = performance.now();
+                    lag = 0;
+                    requestAnimationFrame(frame);
+                }
+            }
+
+            function stop(error) {
+                running = false;
+                status.textContent = `${ERRORS[error]} at 0x${pc[0].toString(16).toUpperCase().padStart(3, "0")}`;
+            }
+
+            // Runs one 60 Hz frame. Returns false if an instruction failed.
+            function runFrame() {
+                for (let step = 0; step < STEPS_PER_FRAME; step++) {
+                    const error = m._chip8_step(machine);
+                    if (error !== 0) {
+                        stop(error);
+                        return false;
+                    }
+                }
+                m._chip8_tick(machine);
+                return true;
+            }
+
+            function draw() {
+                for (let i = 0; i < display.length; i++) {
+                    const value = display[i] ? 255 : 0;
+                    image.data[i * 4] = value;
+                    image.data[i * 4 + 1] = value;
+                    image.data[i * 4 + 2] = value;
+                    image.data[i * 4 + 3] = 255;
+                }
+                context.putImageData(image, 0, 0);
+            }
+
+            // requestAnimationFrame follows the screen's refresh rate, which may be
+            // 60, 120 or 144 Hz. Counting the time that has passed keeps the machine
+            // at 60 frames a second on any screen.
+            function frame(time) {
+                if (!running) {
+                    return;
+                }
+                lag += time - lastTime;
+                lastTime = time;
+                // After a long pause, such as a hidden tab, carry on instead of
+                // running every missed frame at once.
+                if (lag > 250) {
+                    lag = FRAME_MS;
+                }
+                while (lag >= FRAME_MS) {
+                    lag -= FRAME_MS;
+                    if (!runFrame()) {
+                        break;
+                    }
+                }
+                draw();
+                if (running) {
+                    requestAnimationFrame(frame);
+                }
+            }
+
+            document
+                .getElementById("rom")
+                .addEventListener("change", async (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        loadRom(new Uint8Array(await file.arrayBuffer()));
+                    }
+                });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.code in KEYS) {
+                    m._chip8_set_key(machine, KEYS[event.code], true);
+                }
+            });
+
+            document.addEventListener("keyup", (event) => {
+                if (event.code in KEYS) {
+                    m._chip8_set_key(machine, KEYS[event.code], false);
+                }
+            });
+        </script>
     </body>
 </html>
