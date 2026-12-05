@@ -597,10 +597,7 @@ muteButton.addEventListener("click", () => {
     updateButtons();
 });
 
-// Each list gives up focus once used. A focused list would otherwise
-// take game keys as typing: S jumps to the next game starting with S.
 quirkList.addEventListener("change", () => {
-    quirkList.blur();
     if (currentRom) {
         applyQuirks();
     }
@@ -609,7 +606,6 @@ quirkList.addEventListener("change", () => {
 // The choice is saved for the next visit. Saving fails when the browser
 // blocks storage, and then the palette only lasts until the page closes.
 paletteList.addEventListener("change", () => {
-    paletteList.blur();
     document.documentElement.dataset.palette = paletteList.value;
     try {
         localStorage.setItem("palette", paletteList.value);
@@ -619,7 +615,6 @@ paletteList.addEventListener("change", () => {
 });
 
 gameList.addEventListener("change", async () => {
-    gameList.blur();
     romInput.value = "";
     if (gameList.value === "") {
         return;
@@ -636,7 +631,6 @@ gameList.addEventListener("change", async () => {
 });
 
 romInput.addEventListener("change", async () => {
-    romInput.blur();
     const file = romInput.files[0];
     if (file) {
         gameList.value = "";
@@ -673,10 +667,18 @@ function setKey(key, pressed) {
     renderKeypad();
 }
 
+// A focused list would take a game key as typing: S would jump to the
+// next game starting with S. So a game key moves focus off the list
+// and goes to the game instead. Arrow keys still move through the list.
 document.addEventListener("keydown", (event) => {
-    if (event.code in KEYS) {
-        setKey(KEYS[event.code], true);
+    if (!(event.code in KEYS)) {
+        return;
     }
+    if (event.target instanceof HTMLSelectElement) {
+        event.preventDefault();
+        event.target.blur();
+    }
+    setKey(KEYS[event.code], true);
 });
 
 document.addEventListener("keyup", (event) => {
