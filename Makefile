@@ -1,6 +1,7 @@
 # Builds the terminal and browser versions of the emulator.
 #   make        build build/chip8
 #   make web    build the site in build/web
+#   make serve  build the site and serve it at http://localhost:8000
 #   make clean  delete everything in build/
 
 CC := gcc
@@ -30,11 +31,16 @@ WEB_SETTINGS := -sEXPORT_ES6 -sEXPORT_NAME=createChip8 -sEXPORTED_FUNCTIONS=$(WE
 WEB_DIR := build/web
 WEB_OUT := $(WEB_DIR)/chip8.js $(WEB_DIR)/chip8.wasm
 
-.PHONY: all web clean
+.PHONY: all web serve clean
 
 all: $(BIN)
 
 web: $(WEB_OUT) $(WEB_DIR)/index.html
+
+# Browsers only load WebAssembly over http, not from a file opened directly.
+# --bind keeps the server private to this machine.
+serve: web
+	python3 -m http.server --directory $(WEB_DIR) --bind 127.0.0.1 8000
 
 $(BIN): $(OBJ)
 	$(CC) $(LDFLAGS) $^ -o $@
