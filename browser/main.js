@@ -657,8 +657,6 @@ gameList.addEventListener("change", async () => {
     }
     about.textContent = `By ${game.authors.join(", ")}. ${game.description}`;
     gameControls.textContent = game.controls ?? "";
-    // A long description may have been scrolled, so start at its top.
-    about.parentElement.scrollTop = 0;
     gameQuirks.hidden = false;
     quirkList.value = "game";
     loadRom(bytes, game);
