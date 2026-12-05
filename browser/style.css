@@ -22,7 +22,25 @@
     --light: #ebe5ce;
 }
 
-/* The other colours are mixes of the two. In both palettes, dim text
+:root[data-palette="monitor-glow"] {
+    /* 1bit Monitor Glow, https://lospec.com/palette-list/1bit-monitor-glow */
+    --dark: #222323;
+    --light: #f0f6f0;
+}
+
+:root[data-palette="pixel-ink"] {
+    /* Pixel Ink, https://lospec.com/palette-list/pixel-ink */
+    --dark: #3e232c;
+    --light: #edf6d6;
+}
+
+:root[data-palette="mac-paint"] {
+    /* Mac Paint, https://lospec.com/palette-list/mac-paint */
+    --dark: #051b2c;
+    --light: #8bc8fe;
+}
+
+/* The other colours are mixes of the two. In every palette, dim text
    keeps at least 4.5:1 contrast against panels and controls, and
    control borders at least 3:1. */
 :root {
