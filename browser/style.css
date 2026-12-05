@@ -45,13 +45,10 @@
    control borders at least 3:1. */
 :root {
     --page: color-mix(in oklab, black 45%, var(--dark));
-    --panel: var(--dark);
     --control: color-mix(in oklab, var(--light) 9%, var(--dark));
     --frame: color-mix(in oklab, var(--light) 24%, var(--dark));
     --control-border: color-mix(in oklab, var(--light) 55%, var(--dark));
-    --text: var(--light);
     --dim: color-mix(in oklab, var(--light) 72%, var(--dark));
-    --accent: var(--light);
     --gap: 0.5em;
     /* The right column fits a 30-character instruction row. */
     --side-width: 32ch;
@@ -66,7 +63,7 @@
 body {
     margin: 0;
     background: var(--page);
-    color: var(--text);
+    color: var(--light);
     font:
         1rem / 1.4 Inconsolata,
         monospace;
@@ -97,7 +94,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    background: var(--panel);
+    background: var(--dark);
     border: 1px solid var(--frame);
 }
 
@@ -160,13 +157,10 @@ body {
    stay in view, and it sits in the middle of a tile the colour of
    unlit pixels. */
 #screen {
-    display: block;
     width: 100%;
     max-width: 120dvh;
-    height: auto;
     /* The canvas is 64 by 32 pixels, scaled up without blurring. */
     image-rendering: pixelated;
-    background: var(--dark);
 }
 
 .display .tile-body {
@@ -177,11 +171,10 @@ body {
 }
 
 /* The controls wrap onto a second line when the display is narrow.
-   Stretching gives every control on a line the same height. */
+   Flex items stretch, so every control on a line has the same height. */
 .controls .tile-body {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
     gap: var(--gap);
 }
 
@@ -190,7 +183,7 @@ select,
 .file-button {
     padding: 0.25em 0.5em;
     background: var(--control);
-    color: var(--text);
+    color: var(--light);
     border: 1px solid var(--control-border);
     font: inherit;
 }
@@ -213,7 +206,7 @@ button:disabled {
 button:focus-visible,
 select:focus-visible,
 .file-button:has(input:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--light);
     outline-offset: 2px;
 }
 
@@ -245,8 +238,8 @@ select:focus-visible,
 }
 
 /* Pushes the quirk list to the right end of the controls. */
-.spacer {
-    flex: 1;
+#quirks {
+    margin-left: auto;
 }
 
 /* The registers four to a row, then I, PC, SP, DT and ST on a row
@@ -264,16 +257,13 @@ select:focus-visible,
     margin-top: 0.5em;
 }
 
-.cpu dd {
-    margin-right: 1ch;
-}
-
 .cpu dt {
     color: var(--dim);
 }
 
 .cpu dd {
     margin-left: 0;
+    margin-right: 1ch;
 }
 
 /* Two columns of eight, so all 16 slots fit without scrolling. */
@@ -295,33 +285,44 @@ select:focus-visible,
     align-self: center;
 }
 
-/* Each key shows the CHIP-8 key and, below it, the keyboard key. */
+/* Each key shows the CHIP-8 key and, below it, the keyboard key.
+   With an aspect ratio, a key is kept at least as wide as its content
+   is tall, which overflows the narrow keypad column; min-width: 0 lets
+   it shrink. touch-action stops a held finger from scrolling or
+   zooming the page. */
 .keypad button {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
-    min-width: 3ch;
+    min-width: 0;
     line-height: 1.1;
+    touch-action: none;
+    user-select: none;
 }
 
 .keypad small {
     color: var(--dim);
 }
 
-/* Long descriptions wrap to the width set by the other tiles,
-   instead of widening the whole layout. */
-.game {
-    contain: inline-size;
+/* A held key lights up. */
+.keypad button.pressed {
+    background: var(--light);
+    color: var(--page);
+}
+
+.keypad button.pressed small {
+    color: inherit;
 }
 
 .game p {
     margin: 0;
 }
 
-/* Errors sit at the right end of the display's title bar, so they never
-   take space from the tiles. The padding matches the title's. */
+/* Loading and errors sit at the right end of the display's title bar,
+   so they never take space from the tiles. The padding matches the
+   title's. */
 .display {
     position: relative;
 }
@@ -338,7 +339,7 @@ select:focus-visible,
     right: 0;
     margin: 0;
     padding: 0.25em 0.5em;
-    color: var(--accent);
+    color: var(--light);
 }
 
 /* fitInstructionRows in main.js makes only the rows that fit, so
@@ -371,36 +372,20 @@ select:focus-visible,
 /* The instruction at PC, and the bytes at PC and I in memory. */
 .instructions .current {
     background: var(--control);
-    color: var(--accent);
+    color: var(--light);
 }
 
 #memory .pc {
-    background: var(--accent);
+    background: var(--light);
     color: var(--page);
 }
 
 #memory .i {
-    outline: 1px solid var(--accent);
+    outline: 1px solid var(--light);
 }
 
 .stack .empty {
     color: var(--dim);
-}
-
-/* A held key lights up. touch-action stops a held finger from
-   scrolling or zooming the page. */
-.keypad button {
-    touch-action: none;
-    user-select: none;
-}
-
-.keypad button.pressed {
-    background: var(--accent);
-    color: var(--page);
-}
-
-.keypad button.pressed small {
-    color: inherit;
 }
 
 /* Larger windows: the whole dashboard on one screen, as a board 76em
