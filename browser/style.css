@@ -34,11 +34,7 @@
     --text: var(--light);
     --dim: color-mix(in oklab, var(--light) 72%, var(--dark));
     --accent: var(--light);
-    --gap: 0.5rem;
-    /* The display's share of the screen height. Its width follows,
-       since the display is twice as wide as it is tall. On short
-       screens, 30rem stays free for the tiles below it. */
-    --display-height: min(50dvh, 100dvh - 30rem);
+    --gap: 0.5em;
     /* The right column fits a 30-character instruction row. */
     --side-width: 32ch;
 
@@ -58,21 +54,21 @@ body {
         monospace;
 }
 
-/* The grid fills the screen height, and is only as wide as its
-   columns: the display on the left, a fixed column on the right. */
+/* Narrow or short windows: one column, display first, and the page
+   scrolls. */
 .layout {
     display: grid;
-    grid-template-columns: repeat(3, auto) var(--side-width);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-        "display display display instructions"
-        "controls controls controls instructions"
-        "cpu stack keypad memory"
-        "game game game memory";
+        "display"
+        "controls"
+        "keypad"
+        "game"
+        "cpu"
+        "stack"
+        "instructions"
+        "memory";
     gap: var(--gap);
-    width: fit-content;
-    height: 100dvh;
-    margin-inline: auto;
     padding: var(--gap);
 }
 
@@ -89,7 +85,7 @@ body {
 
 .tile h2 {
     margin: 0;
-    padding: 0.25rem 0.5rem;
+    padding: 0.25em 0.5em;
     border-bottom: 1px solid var(--frame);
     color: var(--dim);
     font-size: inherit;
@@ -102,7 +98,7 @@ body {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 0.5rem;
+    padding: 0.5em;
 }
 
 .display {
@@ -131,25 +127,30 @@ body {
 }
 
 /* The instruction and memory lists are long. contain: size stops
-   them from stretching the rows they span, so these tiles take
-   the height the other tiles set and scroll inside it. */
+   them from growing to fit, so these tiles take the height they are
+   given and scroll inside it: half the screen in one column, and the
+   rows they span on the board. */
 .instructions,
 .memory {
     contain: size;
+    height: 50dvh;
 }
 
-/* The display is sized by height, so its width follows. */
+/* The display fills its tile's width, and its height follows, since
+   the canvas keeps its 2:1 shape. On a short, wide window it stops at
+   60% of the window height (120dvh wide), so the controls below it
+   stay in view, and it sits in the middle of a tile the colour of
+   unlit pixels. */
 #screen {
     display: block;
-    width: calc(var(--display-height) * 2);
+    width: 100%;
+    max-width: 120dvh;
     height: auto;
     /* The canvas is 64 by 32 pixels, scaled up without blurring. */
     image-rendering: pixelated;
     background: var(--dark);
 }
 
-/* When the tiles below are wider than the display, the canvas sits
-   in the middle of a tile the colour of unlit pixels. */
 .display .tile-body {
     display: grid;
     place-items: center;
@@ -169,7 +170,7 @@ body {
 button,
 select,
 .file-button {
-    padding: 0.25rem 0.5rem;
+    padding: 0.25em 0.5em;
     background: var(--control);
     color: var(--text);
     border: 1px solid var(--control-border);
@@ -224,7 +225,7 @@ select:focus-visible,
 
 .cpu dl + dl {
     grid-template-columns: repeat(5, auto auto);
-    margin-top: 0.5rem;
+    margin-top: 0.5em;
 }
 
 .cpu dd {
@@ -247,10 +248,15 @@ select:focus-visible,
     list-style: none;
 }
 
+/* In one column the keys are square, and the keypad stops growing at
+   a width a thumb can still reach across. */
 .keypad .tile-body {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.25rem;
+    gap: 0.25em;
+    width: 100%;
+    max-width: 20rem;
+    align-self: center;
 }
 
 /* Each key shows the CHIP-8 key and, below it, the keyboard key. */
@@ -258,6 +264,8 @@ select:focus-visible,
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
     min-width: 3ch;
     line-height: 1.1;
 }
@@ -277,7 +285,7 @@ select:focus-visible,
 }
 
 .game p + p {
-    margin-top: 0.25rem;
+    margin-top: 0.25em;
 }
 
 #status {
@@ -334,29 +342,59 @@ select:focus-visible,
     color: inherit;
 }
 
-/* One column, display first, and the page scrolls. The script
-   below switches to it once the grid no longer fits the window. */
-.layout.stacked {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-        "display"
-        "controls"
-        "keypad"
-        "game"
-        "cpu"
-        "stack"
-        "instructions"
-        "memory";
-    width: auto;
-    height: auto;
-}
+/* Larger windows: the whole dashboard on one screen, as a board 74em
+   wide and 62em tall. Every length inside it is in em, so its font
+   size scales the board and all of its tiles together, and no tile
+   changes shape. The font size is the largest that fits the window,
+   kept between 12px and 18px (0.75rem and 1.125rem). The + 1 in each
+   division leaves half an em of margin on each side of the board.
 
-.stacked #screen {
-    width: 100%;
-}
+   Below 12px the text would be too small to read, so the window keeps
+   the one-column layout from the top of this file. Media queries
+   cannot read custom properties, so the limits are written out:
+   (74 + 1) * 0.75 = 56.25em wide, and (62 + 1) * 0.75 = 47.25em tall.
+   In media queries, em is the browser's default font size. */
+@media (width >= 56.25em) and (height >= 47.25em) {
+    body {
+        display: grid;
+        place-content: center;
+        min-height: 100dvh;
+    }
 
-.stacked .instructions,
-.stacked .memory {
-    height: 50dvh;
+    .layout {
+        --board-width: 74;
+        --board-height: 62;
+
+        grid-template-columns: repeat(3, auto) var(--side-width);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "display display display instructions"
+            "controls controls controls instructions"
+            "cpu stack keypad memory"
+            "game game game memory";
+        width: calc(var(--board-width) * 1em);
+        height: calc(var(--board-height) * 1em);
+        font-size: clamp(
+            0.75rem,
+            min(
+                100vw / (var(--board-width) + 1),
+                100dvh / (var(--board-height) + 1)
+            ),
+            1.125rem
+        );
+    }
+
+    .instructions,
+    .memory {
+        height: auto;
+    }
+
+    /* The keypad fills its tile, which keeps one shape on the board. */
+    .keypad .tile-body {
+        max-width: none;
+    }
+
+    .keypad button {
+        aspect-ratio: auto;
+    }
 }

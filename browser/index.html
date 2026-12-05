@@ -248,27 +248,6 @@
             </section>
         </main>
 
-        <!-- Runs before the page is first drawn, so it never shows the wrong
-             layout. A media query cannot do this: the grid's width depends on
-             the window height and on its text, so the script measures the
-             grid itself. Removing the class and measuring happens before the
-             browser paints, so nothing flickers. -->
-        <script>
-            const layout = document.querySelector(".layout");
-            function fitLayout() {
-                layout.classList.remove("stacked");
-                const tooWide =
-                    layout.offsetWidth > document.documentElement.clientWidth;
-                layout.classList.toggle("stacked", tooWide);
-            }
-            fitLayout();
-            addEventListener("resize", fitLayout);
-            // Until Inconsolata loads, text is laid out with a hidden
-            // stand-in font of a different width, so measure again once it
-            // has.
-            document.fonts.ready.then(fitLayout);
-        </script>
-
         <script type="module" src="main.js"></script>
     </body>
 </html>
