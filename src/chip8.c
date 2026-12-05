@@ -1,4 +1,5 @@
 #include "chip8.h"
+#include "opcode.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -11,16 +12,6 @@
 // Addresses are 12 bits wide, so they wrap around after 0xFFF. pc and i always
 // hold a 12-bit address, so only arithmetic that can pass 0xFFF needs a mask.
 #define ADDRESS_MASK 0xFFF
-
-struct opcode {
-  uint16_t opcode;
-  uint16_t nnn;
-  uint8_t nn;
-  uint8_t x;
-  uint8_t y;
-  uint8_t n;
-  uint8_t family;
-};
 
 static const uint8_t font[] = {
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -328,18 +319,6 @@ static void op_fx65(struct chip8 *c, struct opcode o) {
 }
 
 // --- Decoding ---
-
-static inline struct opcode opcode_decode(uint16_t raw) {
-  return (struct opcode){
-      .opcode = raw,
-      .nnn = raw & 0x0FFF,
-      .nn = raw & 0x00FF,
-      .x = (raw >> 8) & 0x0F,
-      .y = (raw >> 4) & 0x0F,
-      .n = raw & 0x000F,
-      .family = (raw >> 12) & 0x0F,
-  };
-}
 
 // Families 0, 8, E and F hold several instructions each.
 
