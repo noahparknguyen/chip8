@@ -24,7 +24,7 @@ EMCC := $(HOME)/.local/share/emsdk/upstream/emscripten/emcc
 WEB_CFLAGS := -std=gnu23 -Wall -Wextra -Wpedantic -O2
 # The C functions JavaScript can call. Emscripten names them with a leading _.
 WEB_EXPORTS := _chip8_init,_chip8_load_rom,_chip8_seed,_chip8_set_key,_chip8_tick,_chip8_step,_chip8_disassemble
-WEB_EXPORTS := $(WEB_EXPORTS),_web_machine,_web_set_platform,_web_set_quirks,_web_memory,_web_registers,_web_i,_web_pc
+WEB_EXPORTS := $(WEB_EXPORTS),_web_machine,_web_machine_size,_web_set_platform,_web_set_quirks,_web_memory,_web_registers,_web_i,_web_pc
 WEB_EXPORTS := $(WEB_EXPORTS),_web_stack,_web_sp,_web_delay_timer,_web_sound_timer,_web_display,_web_keys
 WEB_EXPORTS := $(WEB_EXPORTS),_malloc,_free
 WEB_SETTINGS := -sEXPORT_ES6 -sEXPORT_NAME=createChip8 -sEXPORTED_FUNCTIONS=$(WEB_EXPORTS) -sEXPORTED_RUNTIME_METHODS=HEAPU8

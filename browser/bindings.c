@@ -12,6 +12,10 @@ static struct chip8 machine;
 // Passed to the core functions, such as chip8_step(machine).
 struct chip8 *web_machine(void) { return &machine; }
 
+// The whole machine state is in the struct, so copying its bytes saves a
+// snapshot that step back can restore.
+size_t web_machine_size(void) { return sizeof machine; }
+
 // chip8_quirks_for returns a struct, which JavaScript cannot receive directly.
 void web_set_platform(enum chip8_platform platform) {
   machine.quirks = chip8_quirks_for(platform);
