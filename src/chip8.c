@@ -239,8 +239,7 @@ static void op_exa1(struct chip8 *c, struct opcode o) {
 
 // FX07: Set VX to the delay timer.
 static void op_fx07(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  c->registers[o.x] = c->delay_timer;
 }
 
 // FX0A: Wait for a key press and store the key in VX.
@@ -251,46 +250,53 @@ static void op_fx0a(struct chip8 *c, struct opcode o) {
 
 // FX15: Set the delay timer to VX.
 static void op_fx15(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  c->delay_timer = c->registers[o.x];
 }
 
 // FX18: Set the sound timer to VX.
 static void op_fx18(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  c->sound_timer = c->registers[o.x];
 }
 
 // FX1E: Add VX to I.
 static void op_fx1e(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  c->i = (c->i + c->registers[o.x]) & ADDRESS_MASK;
 }
 
 // FX29: Set I to the font character for the digit in VX.
 static void op_fx29(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  uint8_t digit = c->registers[o.x] & 0xF;
+  c->i = CHIP8_FONT_START + 5 * digit;
 }
 
 // FX33: Store the decimal digits of VX at I, I + 1 and I + 2.
 static void op_fx33(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  uint8_t v = c->registers[o.x];
+  c->memory[(c->i + 0) & ADDRESS_MASK] = v / 100;       // hundreds
+  c->memory[(c->i + 1) & ADDRESS_MASK] = (v / 10) % 10; // tens
+  c->memory[(c->i + 2) & ADDRESS_MASK] = v % 10;        // ones
 }
 
 // FX55: Store V0 through VX in memory starting at I. The memory_increment quirk
 // adds X + 1 to I afterwards.
 static void op_fx55(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  for (uint8_t r = 0; r <= o.x; r++) {
+    c->memory[(c->i + r) & ADDRESS_MASK] = c->registers[r];
+  }
+  if (c->quirks.memory_increment) {
+    c->i = (c->i + o.x + 1) & ADDRESS_MASK;
+  }
 }
 
 // FX65: Load V0 through VX from memory starting at I. The memory_increment
 // quirk adds X + 1 to I afterwards.
 static void op_fx65(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  for (uint8_t r = 0; r <= o.x; r++) {
+    c->registers[r] = c->memory[(c->i + r) & ADDRESS_MASK];
+  }
+  if (c->quirks.memory_increment) {
+    c->i = (c->i + o.x + 1) & ADDRESS_MASK;
+  }
 }
 
 // --- Decoding ---
@@ -377,7 +383,7 @@ static void decode_f(struct chip8 *c, struct opcode o) {
   case 0x07:
     op_fx07(c, o);
     break;
-  case 0x1A:
+  case 0x0A:
     op_fx0a(c, o);
     break;
   case 0x15:
