@@ -1,0 +1,18 @@
+{
+    "$schema": "./node_modules/wrangler/config-schema.json",
+    "name": "chip8",
+    "compatibility_date": "2026-12-05",
+    // The site is static, so the Worker has no script and only serves these
+    // files. make deploy builds them first.
+    "assets": {
+        "directory": "./build/web",
+    },
+    "routes": [
+        {
+            "pattern": "chip8.noahpn.dev",
+            "custom_domain": true,
+        },
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+}

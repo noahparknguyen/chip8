@@ -2,6 +2,7 @@
 #   make        build build/chip8
 #   make web    build the site in build/web
 #   make serve  build the site and serve it at http://localhost:8000
+#   make deploy build the site and publish it to https://chip8.noahpn.dev
 #   make clean  delete everything in build/
 
 CC := gcc
@@ -32,7 +33,7 @@ WEB_DIR := build/web
 WEB_OUT := $(WEB_DIR)/chip8.js $(WEB_DIR)/chip8.wasm
 WEB_FILES := index.html style.css main.js games.json favicon.ico favicon.svg apple-touch-icon.png $(patsubst browser/%,%,$(wildcard browser/roms/*.ch8 browser/fonts/*))
 
-.PHONY: all web serve clean
+.PHONY: all web serve deploy clean
 
 all: $(BIN)
 
@@ -42,6 +43,10 @@ web: $(WEB_OUT) $(addprefix $(WEB_DIR)/,$(WEB_FILES))
 # --bind keeps the server private to this machine.
 serve: web
 	python3 -m http.server --directory $(WEB_DIR) --bind 127.0.0.1 8000
+
+# Wrangler uploads build/web to Cloudflare, as set in wrangler.jsonc.
+deploy: web
+	pnpm exec wrangler deploy
 
 $(BIN): $(OBJ)
 	$(CC) $(LDFLAGS) $^ -o $@

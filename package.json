@@ -1,0 +1,8 @@
+{
+    "name": "chip8",
+    "private": true,
+    "packageManager": "pnpm@12.23.0",
+    "devDependencies": {
+        "wrangler": "^4.171.0"
+    }
+}
