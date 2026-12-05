@@ -294,10 +294,6 @@ select:focus-visible,
     margin: 0;
 }
 
-.game p + p {
-    margin-top: 0.25em;
-}
-
 /* Errors sit at the right end of the display's title bar, so they never
    take space from the tiles. The padding matches the title's. */
 .display {
