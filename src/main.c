@@ -110,6 +110,7 @@ int main(int argc, char *argv[]) {
   struct timespec next_frame;
   clock_gettime(CLOCK_MONOTONIC, &next_frame);
   uint16_t error_address = 0;
+  bool was_playing = false;
 
   while (running && c.error == CHIP8_OK) {
     for (int step = 0; step < STEPS_PER_FRAME; step++) {
@@ -119,6 +120,15 @@ int main(int argc, char *argv[]) {
         break;
       }
     }
+
+    // The terminal bell is one short beep, so it rings once when a sound
+    // starts. This runs before chip8_tick, which may end a short sound at once.
+    bool playing = c.sound_timer > 0;
+    if (playing && !was_playing) {
+      putchar('\a');
+    }
+    was_playing = playing;
+
     chip8_tick(&c);
     draw_display(&c);
     sleep_until_next_frame(&next_frame);
