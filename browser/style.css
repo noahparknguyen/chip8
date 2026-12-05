@@ -1,14 +1,39 @@
-/* Placeholder theme. Text colours keep at least 6:1 contrast
-   against the panels, and control borders at least 3:1. */
+/* Inconsolata, served with the page so every system shows the same
+   font. Its licence is in fonts/OFL.txt. */
+@font-face {
+    font-family: Inconsolata;
+    src: url("fonts/Inconsolata-Regular.woff2") format("woff2");
+    font-display: block;
+}
+
+/* Each palette is two colours: --dark for the panels and unlit pixels,
+   --light for text and lit pixels. The script reads both as #rrggbb to
+   draw the display, so they stay in that form. */
 :root {
-    --page: #06080b;
-    --panel: #0d1117;
-    --control: #161b22;
-    --frame: #30363d;
-    --control-border: #6e7681;
-    --text: #c9d1d9;
-    --dim: #8b949e;
-    --accent: #3fb950;
+    /* ST 1-Bit Endgame, https://lospec.com/palette-list/st-1-bit-endgame */
+    --dark: #1b1233;
+    --light: #dcf29d;
+}
+
+:root[data-palette="obra-dinn"] {
+    /* Obra Dinn - IBM 8503,
+       https://lospec.com/palette-list/obra-dinn-ibm-8503 */
+    --dark: #2e3037;
+    --light: #ebe5ce;
+}
+
+/* The other colours are mixes of the two. In both palettes, dim text
+   keeps at least 4.5:1 contrast against panels and controls, and
+   control borders at least 3:1. */
+:root {
+    --page: color-mix(in oklab, black 45%, var(--dark));
+    --panel: var(--dark);
+    --control: color-mix(in oklab, var(--light) 9%, var(--dark));
+    --frame: color-mix(in oklab, var(--light) 24%, var(--dark));
+    --control-border: color-mix(in oklab, var(--light) 55%, var(--dark));
+    --text: var(--light);
+    --dim: color-mix(in oklab, var(--light) 72%, var(--dark));
+    --accent: var(--light);
     --gap: 0.5rem;
     /* The display's share of the screen height. Its width follows,
        since the display is twice as wide as it is tall. On short
@@ -29,9 +54,7 @@ body {
     background: var(--page);
     color: var(--text);
     font:
-        0.875rem / 1.4 ui-monospace,
-        "Cascadia Mono",
-        "DejaVu Sans Mono",
+        0.875rem / 1.4 Inconsolata,
         monospace;
 }
 
@@ -122,16 +145,16 @@ body {
     height: auto;
     /* The canvas is 64 by 32 pixels, scaled up without blurring. */
     image-rendering: pixelated;
-    background: black;
+    background: var(--dark);
 }
 
 /* When the tiles below are wider than the display, the canvas sits
-   in the middle of a black tile. */
+   in the middle of a tile the colour of unlit pixels. */
 .display .tile-body {
     display: grid;
     place-items: center;
     padding: 0;
-    background: black;
+    background: var(--dark);
 }
 
 /* The controls wrap onto a second line when the display is narrow.

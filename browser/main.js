@@ -96,6 +96,7 @@ const about = document.getElementById("about");
 const gameControls = document.getElementById("game-controls");
 const quirkList = document.getElementById("quirks");
 const gameQuirks = quirkList.querySelector('[value="game"]');
+const paletteList = document.getElementById("palette");
 const runButton = document.getElementById("run");
 const stepBackButton = document.getElementById("step-back");
 const stepButton = document.getElementById("step");
@@ -383,12 +384,29 @@ function render() {
     renderKeypad();
 }
 
+// The display draws in the palette's two colours, read from the CSS
+// whenever the palette changes.
+let litPixel;
+let unlitPixel;
+
+function readPalette() {
+    const style = getComputedStyle(document.documentElement);
+    litPixel = rgb(style.getPropertyValue("--light"));
+    unlitPixel = rgb(style.getPropertyValue("--dark"));
+}
+
+// "#dcf29d" becomes [220, 242, 157].
+function rgb(color) {
+    const digits = color.trim();
+    return [1, 3, 5].map((n) => parseInt(digits.slice(n, n + 2), 16));
+}
+
 function drawDisplay() {
     for (let n = 0; n < display.length; n++) {
-        const value = display[n] ? 255 : 0;
-        image.data[n * 4] = value;
-        image.data[n * 4 + 1] = value;
-        image.data[n * 4 + 2] = value;
+        const [red, green, blue] = display[n] ? litPixel : unlitPixel;
+        image.data[n * 4] = red;
+        image.data[n * 4 + 1] = green;
+        image.data[n * 4 + 2] = blue;
         image.data[n * 4 + 3] = 255;
     }
     context.putImageData(image, 0, 0);
@@ -501,6 +519,18 @@ quirkList.addEventListener("change", () => {
     }
 });
 
+// The choice is saved for the next visit. Saving fails when the browser
+// blocks storage, and then the palette only lasts until the page closes.
+paletteList.addEventListener("change", () => {
+    paletteList.blur();
+    document.documentElement.dataset.palette = paletteList.value;
+    try {
+        localStorage.setItem("palette", paletteList.value);
+    } catch {}
+    readPalette();
+    drawDisplay();
+});
+
 gameList.addEventListener("change", async () => {
     gameList.blur();
     romInput.value = "";
@@ -575,6 +605,13 @@ keyButtons.forEach((button, key) => {
 // The font is in memory from the start, so the tiles have something
 // to show before a ROM is chosen.
 m._chip8_init(machine);
+// The list shows the palette the page opened with. A saved name that no
+// longer exists selects nothing, so the list falls back to the first.
+paletteList.value = document.documentElement.dataset.palette ?? "endgame";
+if (paletteList.selectedIndex === -1) {
+    paletteList.selectedIndex = 0;
+}
+readPalette();
 updateButtons();
 render();
 showProgramStart();

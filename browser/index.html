@@ -5,6 +5,27 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>CHIP-8</title>
         <link rel="stylesheet" href="style.css" />
+        <!-- The font is fetched alongside the stylesheet, instead of once
+             the browser finds text that needs it. Fonts are always fetched
+             in CORS mode, so the preload needs crossorigin to be reused. -->
+        <link
+            rel="preload"
+            href="fonts/Inconsolata-Regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <!-- Applies the saved palette before the page is first drawn, so it
+             never flashes the default one. Reading localStorage throws when
+             the browser blocks storage, and then the default stays. -->
+        <script>
+            try {
+                const palette = localStorage.getItem("palette");
+                if (palette) {
+                    document.documentElement.dataset.palette = palette;
+                }
+            } catch {}
+        </script>
     </head>
     <body>
         <main class="layout">
@@ -78,6 +99,11 @@
                         <option value="1">SUPER-CHIP (modern)</option>
                         <option value="2">SUPER-CHIP (legacy)</option>
                         <option value="3">XO-CHIP</option>
+                    </select>
+                    <!-- The values match data-palette in style.css. -->
+                    <select id="palette" aria-label="Palette">
+                        <option value="endgame">ST 1-Bit Endgame</option>
+                        <option value="obra-dinn">Obra Dinn IBM 8503</option>
                     </select>
                 </div>
             </section>
@@ -237,6 +263,10 @@
             }
             fitLayout();
             addEventListener("resize", fitLayout);
+            // Until Inconsolata loads, text is laid out with a hidden
+            // stand-in font of a different width, so measure again once it
+            // has.
+            document.fonts.ready.then(fitLayout);
         </script>
 
         <script type="module" src="main.js"></script>
