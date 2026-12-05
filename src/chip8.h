@@ -9,6 +9,7 @@
 #define CHIP8_SCREEN_HEIGHT 32
 #define CHIP8_REGISTER_COUNT 16
 #define CHIP8_STACK_SIZE 16
+#define CHIP8_KEY_COUNT 16
 
 #define CHIP8_FONT_START 0x050
 #define CHIP8_FONT_SIZE (16 * 5)
@@ -53,6 +54,10 @@ struct chip8 {
   uint8_t sound_timer;
 
   bool display[CHIP8_SCREEN_WIDTH * CHIP8_SCREEN_HEIGHT];
+  bool keys[CHIP8_KEY_COUNT];
+
+  bool waiting_for_release;
+  uint8_t waiting_key;
 
   struct chip8_quirks quirks;
 
@@ -61,6 +66,9 @@ struct chip8 {
 
 // Applies the COSMAC VIP preset. Set c->quirks afterwards to change it.
 void chip8_init(struct chip8 *c);
+
+// Keys outside 0x0 to 0xF are ignored.
+void chip8_set_key(struct chip8 *c, uint8_t key, bool pressed);
 
 // Runs one instruction. Once an error is set, the machine halts and every
 // call returns that error.

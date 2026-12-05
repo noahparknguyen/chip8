@@ -63,9 +63,11 @@ static uint16_t stack_pop(struct chip8 *c) {
 
 static void skip_next(struct chip8 *c) { c->pc = (c->pc + 2) & ADDRESS_MASK; }
 
-// --- Instructions ---
+static void repeat_instruction(struct chip8 *c) {
+  c->pc = (c->pc - 2) & ADDRESS_MASK;
+}
 
-// The (void) casts mark a parameter as unused until its instruction is written.
+// --- Instructions ---
 
 static void op_00e0(struct chip8 *c) {
   memset(c->display, 0, sizeof c->display);
@@ -227,14 +229,16 @@ static void op_dxyn(struct chip8 *c, struct opcode o) {
 
 // EX9E: Skip the next instruction if the key in VX is pressed.
 static void op_ex9e(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  if (c->keys[c->registers[o.x] & 0xF]) {
+    skip_next(c);
+  }
 }
 
 // EXA1: Skip the next instruction if the key in VX is not pressed.
 static void op_exa1(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  if (!c->keys[c->registers[o.x] & 0xF]) {
+    skip_next(c);
+  }
 }
 
 // FX07: Set VX to the delay timer.
@@ -242,10 +246,29 @@ static void op_fx07(struct chip8 *c, struct opcode o) {
   c->registers[o.x] = c->delay_timer;
 }
 
-// FX0A: Wait for a key press and store the key in VX.
+// FX0A: Wait for a key to be pressed and released, then store it in VX. Until
+// then, pc is moved back so that the instruction runs again on the next step.
 static void op_fx0a(struct chip8 *c, struct opcode o) {
-  (void)c;
-  (void)o;
+  if (!c->waiting_for_release) {
+    for (uint8_t k = 0; k < CHIP8_KEY_COUNT; k++) {
+      if (c->keys[k]) {
+        c->waiting_key = k;
+        c->waiting_for_release = true;
+        repeat_instruction(c);
+        return;
+      }
+    }
+    repeat_instruction(c);
+    return;
+  }
+
+  if (c->keys[c->waiting_key]) {
+    repeat_instruction(c);
+    return;
+  }
+
+  c->registers[o.x] = c->waiting_key;
+  c->waiting_for_release = false;
 }
 
 // FX15: Set the delay timer to VX.
@@ -523,6 +546,13 @@ void chip8_init(struct chip8 *c) {
   c->pc = PROGRAM_START;
   memcpy(&c->memory[CHIP8_FONT_START], font, sizeof font);
   c->quirks = chip8_quirks_for(CHIP8_PLATFORM_COSMAC_VIP);
+}
+
+void chip8_set_key(struct chip8 *c, uint8_t key, bool pressed) {
+  if (key >= CHIP8_KEY_COUNT) {
+    return;
+  }
+  c->keys[key] = pressed;
 }
 
 enum chip8_error chip8_step(struct chip8 *c) {
