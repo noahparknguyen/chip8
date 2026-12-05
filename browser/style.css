@@ -248,8 +248,8 @@ select:focus-visible,
     list-style: none;
 }
 
-/* In one column the keys are square, and the keypad stops growing at
-   a width a thumb can still reach across. */
+/* The keys are square. In one column, the keypad stops growing at a
+   width a thumb can still reach across. */
 .keypad .tile-body {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -343,7 +343,7 @@ select:focus-visible,
 }
 
 /* Larger windows: the whole dashboard on one screen, as a board 74em
-   wide and 62em tall. Every length inside it is in em, so its font
+   wide and 57.5em tall. Every length inside it is in em, so its font
    size scales the board and all of its tiles together, and no tile
    changes shape. The font size is the largest that fits the window,
    kept between 12px and 18px (0.75rem and 1.125rem). The + 1 in each
@@ -352,9 +352,10 @@ select:focus-visible,
    Below 12px the text would be too small to read, so the window keeps
    the one-column layout from the top of this file. Media queries
    cannot read custom properties, so the limits are written out:
-   (74 + 1) * 0.75 = 56.25em wide, and (62 + 1) * 0.75 = 47.25em tall.
+   (74 + 1) * 0.75 = 56.25em wide, and (57.5 + 1) * 0.75 = 43.875em
+   tall.
    In media queries, em is the browser's default font size. */
-@media (width >= 56.25em) and (height >= 47.25em) {
+@media (width >= 56.25em) and (height >= 43.875em) {
     body {
         display: grid;
         place-content: center;
@@ -363,9 +364,14 @@ select:focus-visible,
 
     .layout {
         --board-width: 74;
-        --board-height: 62;
+        /* Just taller than the tiles need, so the bottom row is as short
+           as the stack's 16 slots allow. */
+        --board-height: 57.5;
 
-        grid-template-columns: repeat(3, auto) var(--side-width);
+        /* The keypad column is narrow enough that four rows of square
+           keys are no taller than the stack. CPU and stack share the
+           rest. */
+        grid-template-columns: 1fr 1fr 12.2em var(--side-width);
         grid-template-rows: auto auto minmax(0, 1fr) auto;
         grid-template-areas:
             "display display display instructions"
@@ -387,14 +393,5 @@ select:focus-visible,
     .instructions,
     .memory {
         height: auto;
-    }
-
-    /* The keypad fills its tile, which keeps one shape on the board. */
-    .keypad .tile-body {
-        max-width: none;
-    }
-
-    .keypad button {
-        aspect-ratio: auto;
     }
 }
