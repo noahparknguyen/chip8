@@ -237,9 +237,25 @@ select:focus-visible,
     line-height: 1;
 }
 
-/* Pushes the quirk list to the right end of the controls. */
-#quirks {
-    margin-left: auto;
+/* The icon buttons and the two lists each wrap as one group, so the
+   controls never wrap into a mixed order. */
+.buttons,
+.lists {
+    display: flex;
+    gap: var(--gap);
+}
+
+#game {
+    flex: 1;
+}
+
+.lists {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+}
+
+.lists select {
+    flex: 1;
 }
 
 /* The registers four to a row, then I, PC, SP, DT and ST on a row
@@ -443,6 +459,18 @@ select:focus-visible,
     .instructions,
     .memory {
         height: auto;
+    }
+
+    /* Every control keeps its own width on one line, and the lists sit
+       at the right end. */
+    #game,
+    .lists select {
+        flex: none;
+    }
+
+    .lists {
+        flex-basis: auto;
+        margin-left: auto;
     }
 
     /* The board is wide enough for every control on one line. The

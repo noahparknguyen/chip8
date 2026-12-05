@@ -57,74 +57,86 @@
                     <label class="file-button"
                         >Open ROM <input id="rom" type="file"
                     /></label>
-                    <!-- U+FE0E asks for the text form of each symbol, not an
-                         emoji. -->
-                    <button
-                        id="run"
-                        class="icon"
-                        type="button"
-                        aria-label="Run"
-                        title="Run"
-                        disabled
-                    >
-                        &#x25B6;&#xFE0E;
-                    </button>
-                    <button
-                        id="step-back"
-                        class="icon"
-                        type="button"
-                        aria-label="Step back"
-                        title="Step back"
-                        disabled
-                    >
-                        &#x23EE;&#xFE0E;
-                    </button>
-                    <button
-                        id="step"
-                        class="icon"
-                        type="button"
-                        aria-label="Step"
-                        title="Step"
-                        disabled
-                    >
-                        &#x23ED;&#xFE0E;
-                    </button>
-                    <button
-                        id="reset"
-                        class="icon"
-                        type="button"
-                        aria-label="Reset"
-                        title="Reset"
-                        disabled
-                    >
-                        &#x27F2;&#xFE0E;
-                    </button>
-                    <!-- The script draws the speaker once it knows whether
-                         sound was muted last visit. -->
-                    <button
-                        id="mute"
-                        class="icon"
-                        type="button"
-                        aria-label="Mute"
-                        title="Mute"
-                        aria-pressed="false"
-                    ></button>
-                    <!-- The values match enum chip8_platform. -->
-                    <select id="quirks" aria-label="Quirks" title="Quirks">
-                        <option value="game" hidden>Game's quirks</option>
-                        <option value="0">COSMAC VIP</option>
-                        <option value="1">SUPER-CHIP (modern)</option>
-                        <option value="2">SUPER-CHIP (legacy)</option>
-                        <option value="3">XO-CHIP</option>
-                    </select>
-                    <!-- The values match data-palette in style.css. -->
-                    <select id="palette" aria-label="Palette" title="Palette">
-                        <option value="endgame">ST 1-Bit Endgame</option>
-                        <option value="obra-dinn">Obra Dinn IBM 8503</option>
-                        <option value="monitor-glow">1bit Monitor Glow</option>
-                        <option value="pixel-ink">Pixel Ink</option>
-                        <option value="mac-paint">Mac Paint</option>
-                    </select>
+                    <div class="buttons">
+                        <!-- U+FE0E asks for the text form of each symbol, not an
+                             emoji. -->
+                        <button
+                            id="run"
+                            class="icon"
+                            type="button"
+                            aria-label="Run"
+                            title="Run"
+                            disabled
+                        >
+                            &#x25B6;&#xFE0E;
+                        </button>
+                        <button
+                            id="step-back"
+                            class="icon"
+                            type="button"
+                            aria-label="Step back"
+                            title="Step back"
+                            disabled
+                        >
+                            &#x23EE;&#xFE0E;
+                        </button>
+                        <button
+                            id="step"
+                            class="icon"
+                            type="button"
+                            aria-label="Step"
+                            title="Step"
+                            disabled
+                        >
+                            &#x23ED;&#xFE0E;
+                        </button>
+                        <button
+                            id="reset"
+                            class="icon"
+                            type="button"
+                            aria-label="Reset"
+                            title="Reset"
+                            disabled
+                        >
+                            &#x27F2;&#xFE0E;
+                        </button>
+                        <!-- The script draws the speaker once it knows whether
+                             sound was muted last visit. -->
+                        <button
+                            id="mute"
+                            class="icon"
+                            type="button"
+                            aria-label="Mute"
+                            title="Mute"
+                            aria-pressed="false"
+                        ></button>
+                    </div>
+                    <div class="lists">
+                        <!-- The values match enum chip8_platform. -->
+                        <select id="quirks" aria-label="Quirks" title="Quirks">
+                            <option value="game" hidden>Game's quirks</option>
+                            <option value="0">COSMAC VIP</option>
+                            <option value="1">SUPER-CHIP (modern)</option>
+                            <option value="2">SUPER-CHIP (legacy)</option>
+                            <option value="3">XO-CHIP</option>
+                        </select>
+                        <!-- The values match data-palette in style.css. -->
+                        <select
+                            id="palette"
+                            aria-label="Palette"
+                            title="Palette"
+                        >
+                            <option value="endgame">ST 1-Bit Endgame</option>
+                            <option value="obra-dinn">
+                                Obra Dinn IBM 8503
+                            </option>
+                            <option value="monitor-glow">
+                                1bit Monitor Glow
+                            </option>
+                            <option value="pixel-ink">Pixel Ink</option>
+                            <option value="mac-paint">Mac Paint</option>
+                        </select>
+                    </div>
                 </div>
             </section>
 
