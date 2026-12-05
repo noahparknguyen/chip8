@@ -447,6 +447,11 @@ select:focus-visible,
        tiles above never shrink. Longer text scrolls inside the tile. */
     .game .tile-body {
         flex: none;
-        height: calc(2lh + 1em);
+        height: 2lh;
+        /* A scrolling box draws its text through its own padding, so a
+           third line would show there. A margin keeps the same space
+           outside it. */
+        margin-block: 0.5em;
+        padding-block: 0;
     }
 }
