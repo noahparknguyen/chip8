@@ -4,12 +4,16 @@
 
 CC := gcc
 
-# Keep the -std and -W flags in sync with compile_flags.txt, which tells the editor how to check the code.
+# Keep the -std, -W and -I flags in sync with compile_flags.txt, which tells the editor how to check the code.
+CPPFLAGS := -Isrc
 CFLAGS := -std=gnu23 -Wall -Wextra -Wpedantic -g -O0 -fno-omit-frame-pointer -fsanitize=address,undefined
 LDFLAGS := -fsanitize=address,undefined
 
-SRC := $(wildcard src/*.c)
-OBJ := $(SRC:src/%.c=build/%.o)
+# The core in src/ and the terminal frontend in terminal/. Each object mirrors
+# its source path, such as build/src/chip8.o.
+SRC := $(wildcard src/*.c terminal/*.c)
+OBJ := $(SRC:%.c=build/%.o)
+OBJ_DIRS := $(sort $(dir $(OBJ)))
 BIN := build/chip8
 
 .PHONY: all clean
@@ -19,10 +23,10 @@ all: $(BIN)
 $(BIN): $(OBJ)
 	$(CC) $(LDFLAGS) $^ -o $@
 
-build/%.o: src/%.c | build
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+build/%.o: %.c | $(OBJ_DIRS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-build:
+$(OBJ_DIRS):
 	mkdir -p $@
 
 clean:
