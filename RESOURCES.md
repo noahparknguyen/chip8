@@ -8,6 +8,8 @@ Every resource used in the development of this project.
 - **[Cowgod's Chip-8 Technical Reference](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM)** by Thomas P. Greene. Reference for the memory layout, registers and instruction set.
 - **[CHIP-8 Variant Opcode Table](https://chip8.gulrak.net/)** compiled by Steffen "Gulrak" Schümann. Instruction behaviour compared across CHIP-8 and its variants.
 - **[Chip-8 on the COSMAC VIP](https://www.laurencescotford.net/2020/07/25/chip-8-on-the-cosmac-vip-index/)** by Laurence Scotford. Analysis of the original COSMAC VIP interpreter.
+- **[CHIP-8 extensions and compatibility](https://chip-8.github.io/extensions/)** on the CHIP-8 community site. Instruction behaviour of CHIP-8 and its extensions.
+- **[CHIP-8 database](https://github.com/chip-8/chip-8-database)** by the CHIP-8 database authors ([MIT](https://github.com/chip-8/chip-8-database/blob/master/LICENSE.md)). The quirk settings of each platform, used for the quirk presets.
 
 ## Test ROMs
 
