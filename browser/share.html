@@ -65,20 +65,21 @@
                 font-size: 26px;
             }
 
+            /* 192px is 12px per unit of the icon's 16-unit grid, so its
+               edges stay sharp. */
             .card img {
                 position: absolute;
                 top: 72px;
                 right: 72px;
-                width: 420px;
-                height: 210px;
+                width: 192px;
+                height: 192px;
                 border: 2px solid var(--frame);
-                image-rendering: pixelated;
             }
         </style>
     </head>
     <body>
         <section id="og" class="card">
-            <img src="share-br8kout.png" alt="" />
+            <img src="favicon.svg" alt="" />
             <h1>CHIP-8</h1>
             <p class="tagline">
                 An emulator written in C and compiled to WebAssembly, with a
@@ -88,7 +89,7 @@
         </section>
 
         <section id="github" class="card">
-            <img src="share-br8kout.png" alt="" />
+            <img src="favicon.svg" alt="" />
             <h1>CHIP-8</h1>
             <p class="tagline">
                 An emulator written in C and compiled to WebAssembly, with a

@@ -47,8 +47,7 @@ Everyone whose work appears on the page or shaped it.
 - **[Obra Dinn - IBM 8503](https://lospec.com/palette-list/obra-dinn-ibm-8503)**, submitted by [PureAsbestos](https://lospec.com/pureasbestos). The palette of _Return of the Obra Dinn_ by Lucas Pope, with its IBM 8503 monitor setting.
 - **[1bit Monitor Glow](https://lospec.com/palette-list/1bit-monitor-glow)**, **[Pixel Ink](https://lospec.com/palette-list/pixel-ink)** and **[Mac Paint](https://lospec.com/palette-list/mac-paint)** by [Polyducks](https://lospec.com/polyducks). Three of the palettes.
 - **Games** by their authors, from the [Chip8 Community Archive](https://github.com/JohnEarnest/chip8Archive). Each game's authors are named on the page.
-- **[Br8kout](https://johnearnest.github.io/chip8Archive/play.html?p=br8kout)** by SharpenedSpoon, from the Chip8 Community Archive ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The game on the share image and the GitHub preview.
-- **The 8 from the CHIP-8 font**, the sprite listed in section 2.4 of [Cowgod's Chip-8 Technical Reference](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#2.4). The icon.
+- **The 8 from the CHIP-8 font**, the sprite listed in section 2.4 of [Cowgod's Chip-8 Technical Reference](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#2.4). The icon, also on the share image and the GitHub preview.
 
 ### Inspiration
 

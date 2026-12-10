@@ -63,8 +63,8 @@ $(WEB_OUT) &: $(wildcard src/*.c src/*.h browser/*.c) Makefile | $(WEB_DIR)
 	$(EMCC) $(CPPFLAGS) $(WEB_CFLAGS) $(WEB_SETTINGS) $(filter %.c,$^) -o $(WEB_DIR)/chip8.js
 
 # The page, its stylesheet and script, the icons, the share image, the font,
-# the game list and the games are copied as they are. share.html and its image
-# only make the share images, so they stay out.
+# the game list and the games are copied as they are. share.html only makes
+# the share images and icons, so it stays out.
 $(WEB_DIR)/%: browser/% | $(WEB_DIR)/roms $(WEB_DIR)/fonts
 	cp $< $@
 
