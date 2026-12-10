@@ -47,6 +47,7 @@ Everyone whose work appears on the page or shaped it.
 - **[Obra Dinn - IBM 8503](https://lospec.com/palette-list/obra-dinn-ibm-8503)**, submitted by [PureAsbestos](https://lospec.com/pureasbestos). The palette of _Return of the Obra Dinn_ by Lucas Pope, with its IBM 8503 monitor setting.
 - **[1bit Monitor Glow](https://lospec.com/palette-list/1bit-monitor-glow)**, **[Pixel Ink](https://lospec.com/palette-list/pixel-ink)** and **[Mac Paint](https://lospec.com/palette-list/mac-paint)** by [Polyducks](https://lospec.com/polyducks). Three of the palettes.
 - **Games** by their authors, from the [Chip8 Community Archive](https://github.com/JohnEarnest/chip8Archive). Each game's authors are named on the page.
+- **[Br8kout](https://johnearnest.github.io/chip8Archive/play.html?p=br8kout)** by SharpenedSpoon, from the Chip8 Community Archive ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The game on the share image and the GitHub preview.
 
 ### Inspiration
 
@@ -68,4 +69,5 @@ Everyone whose work appears on the page or shaped it.
 - **[GCC](https://gcc.gnu.org)** and **[GNU Make](https://www.gnu.org/software/make/)**. Build the terminal version.
 - **[Prettier](https://prettier.io)**. Formats the page, stylesheet and script.
 - **[Zed](https://zed.dev)**. The editor.
-- **[Firefox](https://www.firefox.com)** and **[Playwright](https://playwright.dev)**. Testing the page.
+- **[Firefox](https://www.firefox.com)** and **[Playwright](https://playwright.dev)**. Testing the page, and screenshotting the share images.
+- **[The Open Graph protocol](https://ogp.me/)**, **[Cards markup](https://developer.x.com/cards/markup)** from X, and **[Customizing your repository's social media preview](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)** from GitHub. The share image tags, and the size of the GitHub preview.
