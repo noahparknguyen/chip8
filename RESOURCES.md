@@ -48,6 +48,7 @@ Everyone whose work appears on the page or shaped it.
 - **[1bit Monitor Glow](https://lospec.com/palette-list/1bit-monitor-glow)**, **[Pixel Ink](https://lospec.com/palette-list/pixel-ink)** and **[Mac Paint](https://lospec.com/palette-list/mac-paint)** by [Polyducks](https://lospec.com/polyducks). Three of the palettes.
 - **Games** by their authors, from the [Chip8 Community Archive](https://github.com/JohnEarnest/chip8Archive). Each game's authors are named on the page.
 - **[Br8kout](https://johnearnest.github.io/chip8Archive/play.html?p=br8kout)** by SharpenedSpoon, from the Chip8 Community Archive ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The game on the share image and the GitHub preview.
+- **The 8 from the CHIP-8 font**, the sprite listed in section 2.4 of [Cowgod's Chip-8 Technical Reference](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#2.4). The icon.
 
 ### Inspiration
 
@@ -71,3 +72,5 @@ Everyone whose work appears on the page or shaped it.
 - **[Zed](https://zed.dev)**. The editor.
 - **[Firefox](https://www.firefox.com)** and **[Playwright](https://playwright.dev)**. Testing the page, and screenshotting the share images.
 - **[The Open Graph protocol](https://ogp.me/)**, **[Cards markup](https://developer.x.com/cards/markup)** from X, and **[Customizing your repository's social media preview](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)** from GitHub. The share image tags, and the size of the GitHub preview.
+- **[How to Favicon in 2026](https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs)** by Andrey Sitnik at Evil Martians. The three icon files and their link tags.
+- **[Icons](<https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10)>)** by John Hornick at Microsoft, and **[Decoding Windows Vista Icons with WIC](https://learn.microsoft.com/en-us/archive/msdn-magazine/2008/june/windows-with-c-decoding-windows-vista-icons-with-wic)** by Kenny Kerr. The layout of the ICO file, and the PNG inside it.

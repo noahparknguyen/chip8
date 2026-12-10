@@ -1,7 +1,8 @@
 <!doctype html>
-<!-- Only for making the share images. It is left out of the build, so it
-     never goes live. Each image is screenshotted at its exact size: og.png
-     at 1200×630, and the GitHub preview at 1280×640. -->
+<!-- Only for making the share images and icons. It is left out of the build,
+     so it never goes live. Each image is screenshotted at its exact size:
+     og.png at 1200×630, the GitHub preview at 1280×640, the icon at 32×32
+     for favicon.ico, and apple-touch-icon.png at 180×180. -->
 <html lang="en-CA">
     <head>
         <meta charset="utf-8" />
@@ -95,5 +96,24 @@
             </p>
             <p class="url">chip8.noahpn.dev</p>
         </section>
+
+        <img id="icon" src="favicon.svg" alt="" width="32" height="32" />
+
+        <!-- favicon.svg at 180px, with each font pixel 20px wide so the edges
+             stay sharp. -->
+        <svg
+            id="apple-touch-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="180"
+            height="180"
+            shape-rendering="crispEdges"
+        >
+            <rect width="180" height="180" fill="#1b1233" />
+            <path
+                fill="#dcf29d"
+                fill-rule="evenodd"
+                d="M50 40h80v100H50zM70 60h40v20H70zM70 100h40v20H70z"
+            />
+        </svg>
     </body>
 </html>

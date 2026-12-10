@@ -34,7 +34,7 @@ The emulator core is plain C with no input or output of its own. Emscripten comp
 
 The terminal version needs GCC. The site needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html), installed with emsdk in `~/.local/share/emsdk`. Deploying needs pnpm, and `pnpm install` installs Wrangler.
 
-The share image, `browser/og.png`, and the GitHub preview, `.github/social-preview.png`, are made from `browser/share.html`. Each is screenshotted at its exact size: 1200×630 for the share image, and 1280×640 for GitHub. The build leaves the page out. The GitHub preview is uploaded by hand, in the repository's settings under "Social preview".
+The share image, `browser/og.png`, the GitHub preview, `.github/social-preview.png`, and the icons are made from `browser/share.html`. Each is screenshotted at its exact size: 1200×630 for the share image, 1280×640 for GitHub, 32×32 for the icon in `favicon.ico`, and 180×180 for `apple-touch-icon.png`. `favicon.ico` holds the 32px PNG as it is, behind a 22-byte ICO header. The build leaves the page out. The GitHub preview is uploaded by hand, in the repository's settings under "Social preview".
 
 ## Credits
 
