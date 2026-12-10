@@ -39,3 +39,5 @@ The share image, `browser/og.png`, the GitHub preview, `.github/social-preview.p
 ## Credits
 
 Every resource used in this project is listed in [RESOURCES.md](RESOURCES.md).
+
+There's no licence, and I'm not taking contributions.
