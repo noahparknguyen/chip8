@@ -6,6 +6,16 @@
     font-display: block;
 }
 
+/* The pause, step, and speaker symbols, which Inconsolata does not have.
+   Without this font, phones that have them only as emoji draw the emoji.
+   The file holds only those symbols, so a new one needs a new file. Its
+   licence is in fonts/OFL-NotoSansSymbols2.txt. */
+@font-face {
+    font-family: "Noto Sans Symbols 2";
+    src: url("fonts/NotoSansSymbols2-Subset.woff2") format("woff2");
+    font-display: block;
+}
+
 /* Each palette is two colours: --dark for the panels and unlit pixels,
    --light for text and lit pixels. The script reads both as #rrggbb to
    draw the display, so they stay in that form. */
@@ -225,11 +235,13 @@ select:focus-visible,
     align-items: center;
 }
 
-/* Each symbol comes from whichever font on the system has it, so their
-   sizes differ. A fixed width, and a line height that keeps the button
-   shorter than the lists beside it, stop the controls from moving when
-   play turns into pause. The buttons still stretch to the row. */
+/* The symbols differ in size, and the reset arrow comes from whichever
+   font on the system has it. A fixed width, and a line height that keeps
+   the button shorter than the lists beside it, stop the controls from
+   moving when play turns into pause. The buttons still stretch to the
+   row. */
 .icon {
+    font-family: Inconsolata, "Noto Sans Symbols 2", monospace;
     width: 2em;
     padding-inline: 0;
     line-height: 1;

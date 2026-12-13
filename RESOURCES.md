@@ -43,6 +43,7 @@ Everyone whose work appears on the page or shaped it.
 ### Assets
 
 - **[Inconsolata](https://github.com/googlefonts/Inconsolata)** by Raph Levien and the Inconsolata Project Authors ([SIL OFL 1.1](https://openfontlicense.org)). The page's font.
+- **[Noto Sans Symbols 2](https://github.com/notofonts/symbols)** by the Noto Project Authors ([SIL OFL 1.1](https://openfontlicense.org)). The pause, step, and speaker symbols on the buttons.
 - **[ST 1-Bit Endgame](https://lospec.com/palette-list/st-1-bit-endgame)** by [Skiller Thomson](https://lospec.com/thest1076). The default palette.
 - **[Obra Dinn - IBM 8503](https://lospec.com/palette-list/obra-dinn-ibm-8503)**, submitted by [PureAsbestos](https://lospec.com/pureasbestos). The palette of _Return of the Obra Dinn_ by Lucas Pope, with its IBM 8503 monitor setting.
 - **[1bit Monitor Glow](https://lospec.com/palette-list/1bit-monitor-glow)**, **[Pixel Ink](https://lospec.com/palette-list/pixel-ink)** and **[Mac Paint](https://lospec.com/palette-list/mac-paint)** by [Polyducks](https://lospec.com/polyducks). Three of the palettes.
