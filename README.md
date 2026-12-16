@@ -11,7 +11,7 @@ This was a fun personal project to help me get more familiar with C.
 - **Games:** a selection of games from the CHIP-8 Community Archive, each run with the speed and quirks it was made for. Any other ROM can be opened from a file.
 - **Themes:** 1-bit colour palettes inspired by retro computers and games.
 - **Input:** an on-screen keypad, or the keyboard.
-- **Controls:** pause, step, step back and reset.
+- **Controls:** pause, step, step back, and reset.
 - **Debugging panels:**
     - **CPU:** the registers V0 to VF, I, the program counter, the stack pointer, and the delay and sound timers.
     - **Stack:** the return addresses on the stack.
@@ -20,7 +20,7 @@ This was a fun personal project to help me get more familiar with C.
 
 ## How it works
 
-The emulator core is plain C with no input or output of its own. Emscripten compiles it to WebAssembly. A page in HTML, CSS and JavaScript runs the core in the browser and draws the display and panels. Cloudflare Workers serves the built page as static files.
+The emulator core is plain C with no input or output of its own. Emscripten compiles it to WebAssembly. A page in HTML, CSS, and JavaScript runs the core in the browser and draws the display and panels. Cloudflare Workers serves the built page as static files.
 
 ## Building
 
