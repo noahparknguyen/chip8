@@ -25,8 +25,8 @@ Fix every finding before deploying, polish included. One that cannot be fixed is
 ## 2. Run the automated checks
 
 - [ ] **Compiler:** `make` and `make web` report no warnings.
-- [ ] **Tests:** the [CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite)'s display, opcode, flags, and quirks tests pass in the terminal build, `build/chip8 ROM`.
-- [ ] **Sanitizers:** the same runs show no reports from AddressSanitizer or UndefinedBehaviorSanitizer.
+- [ ] **Tests:** the [CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite)'s display, opcode, and flags tests pass in the terminal build, `build/chip8 ROM`. The quirks test needs a key press, which the terminal build has no way to send, so it runs on the page: with the COSMAC VIP quirks, choose CHIP-8 in the test, and every quirk passes.
+- [ ] **Sanitizers:** the terminal runs show no reports from AddressSanitizer or UndefinedBehaviorSanitizer.
 - [ ] **Dependencies:** `pnpm audit` reports nothing.
 - [ ] **HTML:** the built page passes the [Nu HTML Checker](https://validator.w3.org/nu/).
 - [ ] **Links:** every link leads somewhere, including those in `RESOURCES.md`.
@@ -37,8 +37,8 @@ Fix every finding before deploying, polish included. One that cannot be fixed is
 - [ ] **Layout shift:** nothing moves as the page loads, or as the panels update.
 - [ ] **States:** every game in the list loads and plays, with its own speed and quirks. A ROM opened from a file. Pause, step, step back, and reset, in any order. Every palette, and the palette and mute setting after a reload. Storage blocked, which keeps the defaults.
 - [ ] **Sound:** the beep plays, stops when the tab is hidden, and stays off when muted.
-- [ ] **Bad input:** an empty file, a file larger than memory, and a file that is not a ROM.
-- [ ] **Keyboard:** a skip link leads past the header, and everything can be reached and used, in a sensible order, with a visible focus. The keypad works from the keyboard.
+- [ ] **Bad input:** an empty file, a file larger than memory, a file of several megabytes, and a file that is not a ROM.
+- [ ] **Keyboard:** everything can be reached and used, in a sensible order, with a visible focus. The keypad works from the keyboard, and no key stays held when the window loses focus.
 - [ ] **Screen readers:** headings, landmarks, labels, and button names make sense on their own.
 - [ ] **Vision:** contrast in every palette, 400% zoom, and forced colours.
 - [ ] **Motion:** with reduced motion turned on, nothing outside the display moves on its own.
