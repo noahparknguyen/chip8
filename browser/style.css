@@ -220,6 +220,13 @@ a:focus-visible,
     outline-offset: 2px;
 }
 
+/* A tile that scrolls, such as memory, takes focus so the keyboard can
+   scroll it. Its outline sits inside the tile's frame. */
+.tile-body:focus-visible {
+    outline: 2px solid var(--light);
+    outline-offset: -2px;
+}
+
 /* The file input stays in the page, so it can still take keyboard
    focus, but only its label is drawn. */
 .file-button input,
@@ -308,7 +315,9 @@ a:focus-visible,
 }
 
 /* The keys are square. In one column, the keypad stops growing at a
-   width a thumb can still reach across. */
+   width a thumb can still reach across. The keys always fit, so the
+   keypad never scrolls: rounding can leave a fraction of a pixel over,
+   and a tile that can scroll at all becomes a stop when tabbing. */
 .keypad .tile-body {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -316,6 +325,7 @@ a:focus-visible,
     width: 100%;
     max-width: 20rem;
     align-self: center;
+    overflow: visible;
 }
 
 /* Each key shows the CHIP-8 key and, below it, the keyboard key.
@@ -414,6 +424,24 @@ a:focus-visible,
 
 .stack .empty {
     color: var(--dim);
+}
+
+/* Forced colours, such as Windows contrast themes, replace every
+   background and border with the user's own colours. That hides the
+   states drawn with them, so these use the user's highlight colours.
+   https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors */
+@media (forced-colors: active) {
+    .instructions .current,
+    #memory .pc,
+    .keypad button.pressed {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .display.beeping {
+        border-color: Highlight;
+    }
 }
 
 /* The page for an address with no file: one tile in the middle of the
