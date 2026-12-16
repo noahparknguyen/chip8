@@ -3,6 +3,8 @@ import createChip8 from "./chip8.js";
 const WIDTH = 64;
 const HEIGHT = 32;
 const MEMORY_SIZE = 4096;
+// Programs load at 0x200, so a ROM can fill the rest of memory.
+const MAX_ROM_SIZE = MEMORY_SIZE - 0x200;
 // About 700 instructions a second, spread over 60 frames. Games from
 // the list set their own speed.
 const DEFAULT_STEPS_PER_FRAME = 11;
@@ -659,7 +661,11 @@ romInput.addEventListener("change", async () => {
         if (quirkList.value === "game") {
             quirkList.value = "0";
         }
-        loadRom(new Uint8Array(await file.arrayBuffer()));
+        // One byte more than fits is enough for C to reject a ROM as too
+        // large. A whole large file may not fit in the module's memory,
+        // and a failed malloc stops the module.
+        const bytes = await file.slice(0, MAX_ROM_SIZE + 1).arrayBuffer();
+        loadRom(new Uint8Array(bytes));
     }
 });
 
@@ -704,6 +710,15 @@ document.addEventListener("keyup", (event) => {
     if (event.code in KEYS) {
         setKey(KEYS[event.code], false);
     }
+});
+
+// A key let go while another window has focus sends no keyup, so every
+// key lets go when the page loses focus.
+window.addEventListener("blur", () => {
+    keyButtons.forEach((_, key) => {
+        m._chip8_set_key(machine, key, false);
+    });
+    renderKeypad();
 });
 
 function isPressKey(event) {
