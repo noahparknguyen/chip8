@@ -1,36 +1,9 @@
-# Response headers for the site, read by Cloudflare. Rules apply in order,
-# and a response takes the headers of every rule its address matches.
+# Response headers for every address, read by Cloudflare.
 # https://developers.cloudflare.com/workers/static-assets/headers/
-
-# Every address, the 404 page included, since it is served at any address
-# that has no file. 'wasm-unsafe-eval' lets the page compile the WebAssembly
-# module, and allows nothing else.
-# no-transform stops Cloudflare from adding its bot detection script to the
-# page, which the policy would block. It also stops compression.
+# 'wasm-unsafe-eval' lets the page compile the WebAssembly module, and allows
+# nothing else. The policy also blocks the bot detection script Cloudflare
+# adds to the page, which shows as one error in the console.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-# The files that compress well go back to Cloudflare's default, which
-# allows compression. Cloudflare only adds its script to pages.
-/*.js
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate
-
-/*.wasm
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate
-
-/*.css
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate
-
-/*.json
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate
-
-/*.svg
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate

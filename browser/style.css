@@ -315,9 +315,8 @@ a:focus-visible,
 }
 
 /* The keys are square. In one column, the keypad stops growing at a
-   width a thumb can still reach across. The keys always fit, so the
-   keypad never scrolls: rounding can leave a fraction of a pixel over,
-   and a tile that can scroll at all becomes a stop when tabbing. */
+   width a thumb can still reach across. It never scrolls, so it never
+   becomes an extra stop when tabbing. */
 .keypad .tile-body {
     display: grid;
     grid-template-columns: repeat(4, 1fr);

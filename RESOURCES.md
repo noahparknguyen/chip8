@@ -67,7 +67,7 @@ Everyone whose work appears on the page or shaped it.
 - **[Window: blur event](https://developer.mozilla.org/en-US/docs/Web/API/Window/blur_event)** on MDN. Letting go of every key when the page loses focus.
 - **[forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)** on MDN. The current instruction, the pressed keys, and the beep in contrast themes.
 - **[script-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src)** on MDN. The `'wasm-unsafe-eval'` source, which lets the content security policy allow WebAssembly.
-- **[Headers](https://developers.cloudflare.com/workers/static-assets/headers/)**, **[JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/)**, and **[Content compression](https://developers.cloudflare.com/speed/optimization/content/compression/)** from the Cloudflare docs. The `_headers` file, and why `no-transform` keeps Cloudflare's bot detection script off the pages but stays off the files that compress.
+- **[Headers](https://developers.cloudflare.com/workers/static-assets/headers/)** and **[JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/)** from the Cloudflare docs. The `_headers` file, and the bot detection script that its policy blocks.
 - **[Custom 404 pages](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages)** from the Cloudflare docs. The 404 page.
 
 ### Tools
