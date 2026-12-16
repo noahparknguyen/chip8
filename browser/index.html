@@ -10,6 +10,7 @@
         />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="CHIP-8" />
+        <link rel="canonical" href="https://chip8.noahpn.dev/" />
         <meta property="og:url" content="https://chip8.noahpn.dev/" />
         <meta property="og:title" content="CHIP-8" />
         <meta
@@ -32,17 +33,9 @@
         <link rel="icon" href="favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="apple-touch-icon.png" />
         <link rel="stylesheet" href="style.css" />
-        <!-- Applies the saved palette before the page is first drawn, so it
-             never flashes the default one. Reading localStorage throws when
-             the browser blocks storage, and then the default stays. -->
-        <script>
-            try {
-                const palette = localStorage.getItem("palette");
-                if (palette) {
-                    document.documentElement.dataset.palette = palette;
-                }
-            } catch {}
-        </script>
+        <!-- A file, not an inline script, so the content security policy
+             in _headers can refuse every inline script. -->
+        <script src="palette.js"></script>
     </head>
     <body>
         <main class="layout">

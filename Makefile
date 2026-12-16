@@ -31,7 +31,7 @@ WEB_EXPORTS := $(WEB_EXPORTS),_malloc,_free
 WEB_SETTINGS := -sEXPORT_ES6 -sEXPORT_NAME=createChip8 -sEXPORTED_FUNCTIONS=$(WEB_EXPORTS) -sEXPORTED_RUNTIME_METHODS=HEAPU8
 WEB_DIR := build/web
 WEB_OUT := $(WEB_DIR)/chip8.js $(WEB_DIR)/chip8.wasm
-WEB_FILES := index.html style.css main.js games.json favicon.ico favicon.svg apple-touch-icon.png og.png $(patsubst browser/%,%,$(wildcard browser/roms/*.ch8 browser/fonts/*))
+WEB_FILES := index.html 404.html _headers style.css main.js palette.js games.json favicon.ico favicon.svg apple-touch-icon.png og.png $(patsubst browser/%,%,$(wildcard browser/roms/*.ch8 browser/fonts/*))
 
 .PHONY: all web serve deploy clean
 
@@ -62,8 +62,8 @@ $(OBJ_DIRS) $(WEB_DIR) $(WEB_DIR)/roms $(WEB_DIR)/fonts:
 $(WEB_OUT) &: $(wildcard src/*.c src/*.h browser/*.c) Makefile | $(WEB_DIR)
 	$(EMCC) $(CPPFLAGS) $(WEB_CFLAGS) $(WEB_SETTINGS) $(filter %.c,$^) -o $(WEB_DIR)/chip8.js
 
-# The page, its stylesheet and script, the icons, the share image, the font,
-# the game list and the games are copied as they are. share.html only makes
+# The pages, the headers, the stylesheet, the scripts, the icons, the share
+# image, the fonts, the game list, and the games are copied as they are. share.html only makes
 # the share images and icons, so it stays out.
 $(WEB_DIR)/%: browser/% | $(WEB_DIR)/roms $(WEB_DIR)/fonts
 	cp $< $@

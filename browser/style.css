@@ -108,6 +108,7 @@ body {
     border: 1px solid var(--frame);
 }
 
+.tile h1,
 .tile h2 {
     margin: 0;
     padding: 0.25em 0.5em;
@@ -213,6 +214,7 @@ button:disabled {
 
 button:focus-visible,
 select:focus-visible,
+a:focus-visible,
 .file-button:has(input:focus-visible) {
     outline: 2px solid var(--light);
     outline-offset: 2px;
@@ -412,6 +414,32 @@ select:focus-visible,
 
 .stack .empty {
     color: var(--dim);
+}
+
+/* The page for an address with no file: one tile in the middle of the
+   window. */
+.not-found {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: var(--gap);
+}
+
+.not-found .tile {
+    max-width: 40ch;
+}
+
+.not-found .tile-body {
+    display: grid;
+    gap: 0.5em;
+}
+
+.not-found p {
+    margin: 0;
+}
+
+.not-found a {
+    color: inherit;
 }
 
 /* Larger windows: the whole dashboard on one screen, as a board 76em
