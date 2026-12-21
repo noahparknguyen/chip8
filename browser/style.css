@@ -1,9 +1,9 @@
 /* Inconsolata, served with the page so every system shows the same
    font. Its licence is in fonts/OFL.txt. */
 @font-face {
-    font-family: Inconsolata;
-    src: url("fonts/Inconsolata-Regular.woff2") format("woff2");
-    font-display: block;
+  font-family: Inconsolata;
+  src: url("fonts/Inconsolata-Regular.woff2") format("woff2");
+  font-display: block;
 }
 
 /* The pause, step, and speaker symbols, which Inconsolata does not have.
@@ -11,145 +11,145 @@
    The file holds only those symbols, so a new one needs a new file. Its
    licence is in fonts/OFL-NotoSansSymbols2.txt. */
 @font-face {
-    font-family: "Noto Sans Symbols 2";
-    src: url("fonts/NotoSansSymbols2-Subset.woff2") format("woff2");
-    font-display: block;
+  font-family: "Noto Sans Symbols 2";
+  src: url("fonts/NotoSansSymbols2-Subset.woff2") format("woff2");
+  font-display: block;
 }
 
 /* Each palette is two colours: --dark for the panels and unlit pixels,
    --light for text and lit pixels. The script reads both as #rrggbb to
    draw the display, so they stay in that form. */
 :root {
-    /* ST 1-Bit Endgame, https://lospec.com/palette-list/st-1-bit-endgame */
-    --dark: #1b1233;
-    --light: #dcf29d;
+  /* ST 1-Bit Endgame, https://lospec.com/palette-list/st-1-bit-endgame */
+  --dark: #1b1233;
+  --light: #dcf29d;
 }
 
 :root[data-palette="obra-dinn"] {
-    /* Obra Dinn - IBM 8503,
+  /* Obra Dinn - IBM 8503,
        https://lospec.com/palette-list/obra-dinn-ibm-8503 */
-    --dark: #2e3037;
-    --light: #ebe5ce;
+  --dark: #2e3037;
+  --light: #ebe5ce;
 }
 
 :root[data-palette="monitor-glow"] {
-    /* 1bit Monitor Glow, https://lospec.com/palette-list/1bit-monitor-glow */
-    --dark: #222323;
-    --light: #f0f6f0;
+  /* 1bit Monitor Glow, https://lospec.com/palette-list/1bit-monitor-glow */
+  --dark: #222323;
+  --light: #f0f6f0;
 }
 
 :root[data-palette="pixel-ink"] {
-    /* Pixel Ink, https://lospec.com/palette-list/pixel-ink */
-    --dark: #3e232c;
-    --light: #edf6d6;
+  /* Pixel Ink, https://lospec.com/palette-list/pixel-ink */
+  --dark: #3e232c;
+  --light: #edf6d6;
 }
 
 :root[data-palette="mac-paint"] {
-    /* Mac Paint, https://lospec.com/palette-list/mac-paint */
-    --dark: #051b2c;
-    --light: #8bc8fe;
+  /* Mac Paint, https://lospec.com/palette-list/mac-paint */
+  --dark: #051b2c;
+  --light: #8bc8fe;
 }
 
 /* The other colours are mixes of the two. In every palette, dim text
    keeps at least 4.5:1 contrast against panels and controls, and
    control borders at least 3:1. */
 :root {
-    --page: color-mix(in oklab, black 45%, var(--dark));
-    --control: color-mix(in oklab, var(--light) 9%, var(--dark));
-    --frame: color-mix(in oklab, var(--light) 24%, var(--dark));
-    --control-border: color-mix(in oklab, var(--light) 55%, var(--dark));
-    --dim: color-mix(in oklab, var(--light) 72%, var(--dark));
-    --gap: 0.5em;
-    /* The right column fits a 30-character instruction row. */
-    --side-width: 32ch;
+  --page: color-mix(in oklab, black 45%, var(--dark));
+  --control: color-mix(in oklab, var(--light) 9%, var(--dark));
+  --frame: color-mix(in oklab, var(--light) 24%, var(--dark));
+  --control-border: color-mix(in oklab, var(--light) 55%, var(--dark));
+  --dim: color-mix(in oklab, var(--light) 72%, var(--dark));
+  --gap: 0.5em;
+  /* The right column fits a 30-character instruction row. */
+  --side-width: 32ch;
 
-    color-scheme: dark;
+  color-scheme: dark;
 }
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    background: var(--page);
-    color: var(--light);
-    font:
-        1rem / 1.4 Inconsolata,
-        monospace;
+  margin: 0;
+  background: var(--page);
+  color: var(--light);
+  font:
+    1rem / 1.4 Inconsolata,
+    monospace;
 }
 
 /* Narrow or short windows: one column, display first, and the page
    scrolls. */
 .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-        "display"
-        "controls"
-        "keypad"
-        "game"
-        "cpu"
-        "stack"
-        "instructions"
-        "memory";
-    gap: var(--gap);
-    padding: var(--gap);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "display"
+    "controls"
+    "keypad"
+    "game"
+    "cpu"
+    "stack"
+    "instructions"
+    "memory";
+  gap: var(--gap);
+  padding: var(--gap);
 }
 
 /* Each tile is a window with a title bar. min-height: 0 lets a tile
    shrink to its grid row and scroll, instead of growing to fit
    everything inside it. */
 .tile {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    background: var(--dark);
-    border: 1px solid var(--frame);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--dark);
+  border: 1px solid var(--frame);
 }
 
 .tile h1,
 .tile h2 {
-    margin: 0;
-    padding: 0.25em 0.5em;
-    border-bottom: 1px solid var(--frame);
-    color: var(--dim);
-    font-size: inherit;
-    font-weight: normal;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+  margin: 0;
+  padding: 0.25em 0.5em;
+  border-bottom: 1px solid var(--frame);
+  color: var(--dim);
+  font-size: inherit;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
 }
 
 .tile-body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    padding: 0.5em;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.5em;
 }
 
 .display {
-    grid-area: display;
+  grid-area: display;
 }
 .controls {
-    grid-area: controls;
+  grid-area: controls;
 }
 .cpu {
-    grid-area: cpu;
+  grid-area: cpu;
 }
 .stack {
-    grid-area: stack;
+  grid-area: stack;
 }
 .keypad {
-    grid-area: keypad;
+  grid-area: keypad;
 }
 .game {
-    grid-area: game;
+  grid-area: game;
 }
 .instructions {
-    grid-area: instructions;
+  grid-area: instructions;
 }
 .memory {
-    grid-area: memory;
+  grid-area: memory;
 }
 
 /* The instruction and memory lists are long. contain: size stops
@@ -158,8 +158,8 @@ body {
    rows they span on the board. */
 .instructions,
 .memory {
-    contain: size;
-    height: 50dvh;
+  contain: size;
+  height: 50dvh;
 }
 
 /* The display fills its tile's width, and its height follows, since
@@ -168,80 +168,80 @@ body {
    stay in view, and it sits in the middle of a tile the colour of
    unlit pixels. */
 #screen {
-    width: 100%;
-    max-width: 120dvh;
-    image-rendering: pixelated;
+  width: 100%;
+  max-width: 120dvh;
+  image-rendering: pixelated;
 }
 
 .display .tile-body {
-    display: grid;
-    place-items: center;
-    padding: 0;
-    background: var(--dark);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--dark);
 }
 
 /* Flex items stretch, so every control on a line has the same height. */
 .controls .tile-body {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
 }
 
 button,
 select,
 .file-button {
-    padding: 0.25em 0.5em;
-    background: var(--control);
-    color: var(--light);
-    border: 1px solid var(--control-border);
-    font: inherit;
+  padding: 0.25em 0.5em;
+  background: var(--control);
+  color: var(--light);
+  border: 1px solid var(--control-border);
+  font: inherit;
 }
 
 button,
 .file-button {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 button:disabled,
 select:disabled {
-    color: var(--dim);
-    border-color: var(--frame);
+  color: var(--dim);
+  border-color: var(--frame);
 }
 
 button:disabled {
-    cursor: default;
+  cursor: default;
 }
 
 button:focus-visible,
 select:focus-visible,
 a:focus-visible,
 .file-button:has(input:focus-visible) {
-    outline: 2px solid var(--light);
-    outline-offset: 2px;
+  outline: 2px solid var(--light);
+  outline-offset: 2px;
 }
 
 /* A tile that scrolls, such as memory, takes focus so the keyboard can
    scroll it. Its outline sits inside the tile's frame. */
 .tile-body:focus-visible {
-    outline: 2px solid var(--light);
-    outline-offset: -2px;
+  outline: 2px solid var(--light);
+  outline-offset: -2px;
 }
 
 /* The file input stays in the page, so it can still take keyboard
    focus, but only its label is drawn. */
 .file-button input,
 .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .file-button {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 /* The symbols differ in size, and the reset arrow comes from whichever
@@ -250,81 +250,81 @@ a:focus-visible,
    moving when play turns into pause. The buttons still stretch to the
    row. */
 .icon {
-    font-family: Inconsolata, "Noto Sans Symbols 2", monospace;
-    width: 2em;
-    padding-inline: 0;
-    line-height: 1;
+  font-family: Inconsolata, "Noto Sans Symbols 2", monospace;
+  width: 2em;
+  padding-inline: 0;
+  line-height: 1;
 }
 
 /* The icon buttons and the two lists each wrap as one group, so the
    controls never wrap into a mixed order. */
 .buttons,
 .lists {
-    display: flex;
-    gap: var(--gap);
+  display: flex;
+  gap: var(--gap);
 }
 
 #game {
-    flex: 1;
+  flex: 1;
 }
 
 .lists {
-    flex-basis: 100%;
-    flex-wrap: wrap;
+  flex-basis: 100%;
+  flex-wrap: wrap;
 }
 
 .lists select {
-    flex: 1;
+  flex: 1;
 }
 
 /* The registers four to a row, then I, PC, SP, DT and ST on a row
    of their own. */
 .cpu dl {
-    display: grid;
-    grid-template-columns: repeat(4, auto auto);
-    justify-content: start;
-    gap: 0 1ch;
-    margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, auto auto);
+  justify-content: start;
+  gap: 0 1ch;
+  margin: 0;
 }
 
 .cpu dl + dl {
-    grid-template-columns: repeat(5, auto auto);
-    margin-top: 0.5em;
+  grid-template-columns: repeat(5, auto auto);
+  margin-top: 0.5em;
 }
 
 .cpu dt {
-    color: var(--dim);
+  color: var(--dim);
 }
 
 .cpu dd {
-    margin-left: 0;
-    margin-right: 1ch;
+  margin-left: 0;
+  margin-right: 1ch;
 }
 
 /* Two columns of eight, side by side, so all 16 slots fit without
    scrolling. The slots fill the first column before the second. */
 .stack ol {
-    display: grid;
-    grid-template-rows: repeat(8, auto);
-    grid-auto-flow: column;
-    justify-content: start;
-    column-gap: 4ch;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  display: grid;
+  grid-template-rows: repeat(8, auto);
+  grid-auto-flow: column;
+  justify-content: start;
+  column-gap: 4ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* The keys are square. In one column, the keypad stops growing at a
    width a thumb can still reach across. It never scrolls, so it never
    becomes an extra stop when tabbing. */
 .keypad .tile-body {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.25em;
-    width: 100%;
-    max-width: 20rem;
-    align-self: center;
-    overflow: visible;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25em;
+  width: 100%;
+  max-width: 20rem;
+  align-self: center;
+  overflow: visible;
 }
 
 /* Each key shows the CHIP-8 key and, below it, the keyboard key.
@@ -333,96 +333,96 @@ a:focus-visible,
    it shrink. touch-action stops a held finger from scrolling or
    zooming the page. */
 .keypad button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 1;
-    min-width: 0;
-    line-height: 1.1;
-    touch-action: none;
-    user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  line-height: 1.1;
+  touch-action: none;
+  user-select: none;
 }
 
 .keypad small {
-    color: var(--dim);
+  color: var(--dim);
 }
 
 .keypad button.pressed {
-    background: var(--light);
-    color: var(--page);
+  background: var(--light);
+  color: var(--page);
 }
 
 .keypad button.pressed small {
-    color: inherit;
+  color: inherit;
 }
 
 .game p {
-    margin: 0;
+  margin: 0;
 }
 
 /* Loading and errors sit at the right end of the display's title bar,
    so they never take space from the tiles. */
 .display {
-    position: relative;
+  position: relative;
 }
 
 .display.beeping {
-    border-color: var(--light);
+  border-color: var(--light);
 }
 
 #status {
-    position: absolute;
-    top: 0;
-    right: 0;
-    margin: 0;
-    padding: 0.25em 0.5em;
-    color: var(--light);
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25em 0.5em;
+  color: var(--light);
 }
 
 /* fitInstructionRows in main.js makes only the rows that fit, so
    nothing needs to scroll. The space left over is split above and
    below the rows. */
 .instructions .tile-body {
-    display: grid;
-    align-content: center;
-    overflow: hidden;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
 }
 
 /* Slightly tighter than the rest of the page, so the board fits 24
    rows instead of 23. */
 .instructions ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    white-space: pre;
-    line-height: 1.35;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: pre;
+  line-height: 1.35;
 }
 
 #memory {
-    white-space: pre;
+  white-space: pre;
 }
 
 .address {
-    color: var(--dim);
+  color: var(--dim);
 }
 
 .instructions .current {
-    background: var(--control);
-    color: var(--light);
+  background: var(--control);
+  color: var(--light);
 }
 
 #memory .pc {
-    background: var(--light);
-    color: var(--page);
+  background: var(--light);
+  color: var(--page);
 }
 
 #memory .i {
-    outline: 1px solid var(--light);
+  outline: 1px solid var(--light);
 }
 
 .stack .empty {
-    color: var(--dim);
+  color: var(--dim);
 }
 
 /* Forced colours, such as Windows contrast themes, replace every
@@ -430,43 +430,43 @@ a:focus-visible,
    states drawn with them, so these use the user's highlight colours.
    https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors */
 @media (forced-colors: active) {
-    .instructions .current,
-    #memory .pc,
-    .keypad button.pressed {
-        forced-color-adjust: none;
-        background: Highlight;
-        color: HighlightText;
-    }
+  .instructions .current,
+  #memory .pc,
+  .keypad button.pressed {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 
-    .display.beeping {
-        border-color: Highlight;
-    }
+  .display.beeping {
+    border-color: Highlight;
+  }
 }
 
 /* The page for an address with no file: one tile in the middle of the
    window. */
 .not-found {
-    display: grid;
-    place-items: center;
-    min-height: 100dvh;
-    padding: var(--gap);
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--gap);
 }
 
 .not-found .tile {
-    max-width: 40ch;
+  max-width: 40ch;
 }
 
 .not-found .tile-body {
-    display: grid;
-    gap: 0.5em;
+  display: grid;
+  gap: 0.5em;
 }
 
 .not-found p {
-    margin: 0;
+  margin: 0;
 }
 
 .not-found a {
-    color: inherit;
+  color: inherit;
 }
 
 /* Larger windows: the whole dashboard on one screen, as a board 76em
@@ -483,60 +483,57 @@ a:focus-visible,
    tall.
    In media queries, em is the browser's default font size. */
 @media (width >= 57.75em) and (height >= 40.6875em) {
-    body {
-        display: grid;
-        place-content: center;
-        min-height: 100dvh;
-    }
+  body {
+    display: grid;
+    place-content: center;
+    min-height: 100dvh;
+  }
 
-    .layout {
-        --board-width: 76;
-        /* Just taller than the bottom row needs for the stack's 16 slots
+  .layout {
+    --board-width: 76;
+    /* Just taller than the bottom row needs for the stack's 16 slots
            and for the longest game text in the list. */
-        --board-height: 53.25;
+    --board-height: 53.25;
 
-        /* The keypad column is narrow enough that four rows of square
+    /* The keypad column is narrow enough that four rows of square
            keys are no taller than the stack. CPU and stack are as wide
            as their contents, and the game text takes the rest. */
-        grid-template-columns: auto auto 12.2em 1fr var(--side-width);
-        grid-template-rows: auto auto minmax(0, 1fr);
-        grid-template-areas:
-            "display display display display instructions"
-            "controls controls controls controls instructions"
-            "cpu stack keypad game memory";
-        width: calc(var(--board-width) * 1em);
-        height: calc(var(--board-height) * 1em);
-        font-size: clamp(
-            0.75rem,
-            min(
-                100vw / (var(--board-width) + 1),
-                100dvh / (var(--board-height) + 1)
-            ),
-            1.125rem
-        );
-    }
+    grid-template-columns: auto auto 12.2em 1fr var(--side-width);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "display display display display instructions"
+      "controls controls controls controls instructions"
+      "cpu stack keypad game memory";
+    width: calc(var(--board-width) * 1em);
+    height: calc(var(--board-height) * 1em);
+    font-size: clamp(
+      0.75rem,
+      min(100vw / (var(--board-width) + 1), 100dvh / (var(--board-height) + 1)),
+      1.125rem
+    );
+  }
 
-    .instructions,
-    .memory {
-        height: auto;
-    }
+  .instructions,
+  .memory {
+    height: auto;
+  }
 
-    /* Every control keeps its own width on one line, and the lists sit
+  /* Every control keeps its own width on one line, and the lists sit
        at the right end. */
-    #game,
-    .lists select {
-        flex: none;
-    }
+  #game,
+  .lists select {
+    flex: none;
+  }
 
-    .lists {
-        flex-basis: auto;
-        margin-left: auto;
-    }
+  .lists {
+    flex-basis: auto;
+    margin-left: auto;
+  }
 
-    /* The board is wide enough for every control on one line. The
+  /* The board is wide enough for every control on one line. The
        display stops short of that width, so it is no taller than it
        needs to be. The space beside it is the colour of unlit pixels. */
-    #screen {
-        max-width: 56em;
-    }
+  #screen {
+    max-width: 56em;
+  }
 }

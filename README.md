@@ -13,10 +13,10 @@ This was a fun personal project to help me get more familiar with C.
 - **Input:** an on-screen keypad, or the keyboard.
 - **Controls:** pause, step, step back, and reset.
 - **Debugging panels:**
-    - **CPU:** the registers V0 to VF, I, the program counter, the stack pointer, and the delay and sound timers.
-    - **Stack:** the return addresses on the stack.
-    - **Instructions:** the program in memory, disassembled and tracked by the program counter.
-    - **Memory:** the memory layout, tracked by the index register.
+  - **CPU:** the registers V0 to VF, I, the program counter, the stack pointer, and the delay and sound timers.
+  - **Stack:** the return addresses on the stack.
+  - **Instructions:** the program in memory, disassembled and tracked by the program counter.
+  - **Memory:** the memory layout, tracked by the index register.
 
 ## How it works
 

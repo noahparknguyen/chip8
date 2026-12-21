@@ -3,8 +3,8 @@
 // head, which runs before anything is drawn. Reading localStorage throws
 // when the browser blocks storage, and then the default stays.
 try {
-    const palette = localStorage.getItem("palette");
-    if (palette) {
-        document.documentElement.dataset.palette = palette;
-    }
+  const palette = localStorage.getItem("palette");
+  if (palette) {
+    document.documentElement.dataset.palette = palette;
+  }
 } catch {}

@@ -1,293 +1,282 @@
 <!doctype html>
 <html lang="en-CA">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>CHIP-8</title>
-        <meta
-            name="description"
-            content="A CHIP-8 emulator written in C and compiled to WebAssembly. Play CHIP-8 games in the browser and watch the machine run them."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="CHIP-8" />
-        <meta property="og:url" content="https://chip8.noahpn.dev/" />
-        <meta property="og:title" content="CHIP-8" />
-        <meta
-            property="og:description"
-            content="A CHIP-8 emulator written in C and compiled to WebAssembly. Play CHIP-8 games in the browser and watch the machine run them."
-        />
-        <meta property="og:locale" content="en_CA" />
-        <meta property="og:image" content="https://chip8.noahpn.dev/og.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta
-            property="og:image:alt"
-            content="The CHIP-8 name and tagline beside the icon, an 8 drawn in the CHIP-8 font."
-        />
-        <meta name="twitter:card" content="summary_large_image" />
-        <!-- The page colour of the default palette, for browsers that tint
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CHIP-8</title>
+    <meta
+      name="description"
+      content="A CHIP-8 emulator written in C and compiled to WebAssembly. Play CHIP-8 games in the browser and watch the machine run them."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CHIP-8" />
+    <meta property="og:url" content="https://chip8.noahpn.dev/" />
+    <meta property="og:title" content="CHIP-8" />
+    <meta
+      property="og:description"
+      content="A CHIP-8 emulator written in C and compiled to WebAssembly. Play CHIP-8 games in the browser and watch the machine run them."
+    />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:image" content="https://chip8.noahpn.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The CHIP-8 name and tagline beside the icon, an 8 drawn in the CHIP-8 font."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The page colour of the default palette, for browsers that tint
              their own bar to match. -->
-        <meta name="theme-color" content="#060311" />
-        <link rel="icon" href="favicon.ico" sizes="32x32" />
-        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-        <link rel="stylesheet" href="style.css" />
-        <!-- A file, not an inline script, so the content security policy
+    <meta name="theme-color" content="#060311" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- A file, not an inline script, so the content security policy
              in _headers can refuse every inline script. -->
-        <script src="palette.js"></script>
-    </head>
-    <body>
-        <main class="layout">
-            <h1 class="visually-hidden">CHIP-8</h1>
+    <script src="palette.js"></script>
+  </head>
+  <body>
+    <main class="layout">
+      <h1 class="visually-hidden">CHIP-8</h1>
 
-            <section class="tile display" aria-labelledby="display-title">
-                <h2 id="display-title">CHIP-8</h2>
-                <p id="status" aria-live="polite">Loading…</p>
-                <div class="tile-body">
-                    <canvas
-                        id="screen"
-                        width="64"
-                        height="32"
-                        role="img"
-                        aria-label="CHIP-8 display"
-                    ></canvas>
-                </div>
-            </section>
+      <section class="tile display" aria-labelledby="display-title">
+        <h2 id="display-title">CHIP-8</h2>
+        <p id="status" aria-live="polite">Loading…</p>
+        <div class="tile-body">
+          <canvas
+            id="screen"
+            width="64"
+            height="32"
+            role="img"
+            aria-label="CHIP-8 display"
+          ></canvas>
+        </div>
+      </section>
 
-            <section class="tile controls" aria-labelledby="controls-title">
-                <h2 id="controls-title">Controls</h2>
-                <div class="tile-body">
-                    <select id="game" aria-label="Game">
-                        <option value="">Choose a game</option>
-                    </select>
-                    <label class="file-button"
-                        >Open ROM <input id="rom" type="file"
-                    /></label>
-                    <div class="buttons">
-                        <!-- U+FE0E asks for the text form of each symbol, not an
+      <section class="tile controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controls</h2>
+        <div class="tile-body">
+          <select id="game" aria-label="Game">
+            <option value="">Choose a game</option>
+          </select>
+          <label class="file-button"
+            >Open ROM <input id="rom" type="file"
+          /></label>
+          <div class="buttons">
+            <!-- U+FE0E asks for the text form of each symbol, not an
                              emoji. -->
-                        <button
-                            id="run"
-                            class="icon"
-                            type="button"
-                            aria-label="Run"
-                            title="Run"
-                            disabled
-                        >
-                            &#x25B6;&#xFE0E;
-                        </button>
-                        <button
-                            id="step-back"
-                            class="icon"
-                            type="button"
-                            aria-label="Step back"
-                            title="Step back"
-                            disabled
-                        >
-                            &#x23EE;&#xFE0E;
-                        </button>
-                        <button
-                            id="step"
-                            class="icon"
-                            type="button"
-                            aria-label="Step"
-                            title="Step"
-                            disabled
-                        >
-                            &#x23ED;&#xFE0E;
-                        </button>
-                        <button
-                            id="reset"
-                            class="icon"
-                            type="button"
-                            aria-label="Reset"
-                            title="Reset"
-                            disabled
-                        >
-                            &#x27F2;&#xFE0E;
-                        </button>
-                        <!-- The script draws the speaker once it knows whether
+            <button
+              id="run"
+              class="icon"
+              type="button"
+              aria-label="Run"
+              title="Run"
+              disabled
+            >
+              &#x25B6;&#xFE0E;
+            </button>
+            <button
+              id="step-back"
+              class="icon"
+              type="button"
+              aria-label="Step back"
+              title="Step back"
+              disabled
+            >
+              &#x23EE;&#xFE0E;
+            </button>
+            <button
+              id="step"
+              class="icon"
+              type="button"
+              aria-label="Step"
+              title="Step"
+              disabled
+            >
+              &#x23ED;&#xFE0E;
+            </button>
+            <button
+              id="reset"
+              class="icon"
+              type="button"
+              aria-label="Reset"
+              title="Reset"
+              disabled
+            >
+              &#x27F2;&#xFE0E;
+            </button>
+            <!-- The script draws the speaker once it knows whether
                              sound was muted last visit. -->
-                        <button
-                            id="mute"
-                            class="icon"
-                            type="button"
-                            aria-label="Mute"
-                            title="Mute"
-                            aria-pressed="false"
-                        ></button>
-                    </div>
-                    <div class="lists">
-                        <!-- The values match enum chip8_platform. -->
-                        <select id="quirks" aria-label="Quirks" title="Quirks">
-                            <option value="game" hidden>Game's quirks</option>
-                            <option value="0">COSMAC VIP</option>
-                            <option value="1">SUPER-CHIP (modern)</option>
-                            <option value="2">SUPER-CHIP (legacy)</option>
-                            <option value="3">XO-CHIP</option>
-                        </select>
-                        <!-- The values match data-palette in style.css. -->
-                        <select
-                            id="palette"
-                            aria-label="Palette"
-                            title="Palette"
-                        >
-                            <option value="endgame">ST 1-Bit Endgame</option>
-                            <option value="obra-dinn">
-                                Obra Dinn IBM 8503
-                            </option>
-                            <option value="monitor-glow">
-                                1bit Monitor Glow
-                            </option>
-                            <option value="pixel-ink">Pixel Ink</option>
-                            <option value="mac-paint">Mac Paint</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
+            <button
+              id="mute"
+              class="icon"
+              type="button"
+              aria-label="Mute"
+              title="Mute"
+              aria-pressed="false"
+            ></button>
+          </div>
+          <div class="lists">
+            <!-- The values match enum chip8_platform. -->
+            <select id="quirks" aria-label="Quirks" title="Quirks">
+              <option value="game" hidden>Game's quirks</option>
+              <option value="0">COSMAC VIP</option>
+              <option value="1">SUPER-CHIP (modern)</option>
+              <option value="2">SUPER-CHIP (legacy)</option>
+              <option value="3">XO-CHIP</option>
+            </select>
+            <!-- The values match data-palette in style.css. -->
+            <select id="palette" aria-label="Palette" title="Palette">
+              <option value="endgame">ST 1-Bit Endgame</option>
+              <option value="obra-dinn">Obra Dinn IBM 8503</option>
+              <option value="monitor-glow">1bit Monitor Glow</option>
+              <option value="pixel-ink">Pixel Ink</option>
+              <option value="mac-paint">Mac Paint</option>
+            </select>
+          </div>
+        </div>
+      </section>
 
-            <section class="tile cpu" aria-labelledby="cpu-title">
-                <h2 id="cpu-title">CPU</h2>
-                <div class="tile-body">
-                    <dl>
-                        <dt>V0</dt>
-                        <dd id="reg-v0">--</dd>
-                        <dt>V1</dt>
-                        <dd id="reg-v1">--</dd>
-                        <dt>V2</dt>
-                        <dd id="reg-v2">--</dd>
-                        <dt>V3</dt>
-                        <dd id="reg-v3">--</dd>
-                        <dt>V4</dt>
-                        <dd id="reg-v4">--</dd>
-                        <dt>V5</dt>
-                        <dd id="reg-v5">--</dd>
-                        <dt>V6</dt>
-                        <dd id="reg-v6">--</dd>
-                        <dt>V7</dt>
-                        <dd id="reg-v7">--</dd>
-                        <dt>V8</dt>
-                        <dd id="reg-v8">--</dd>
-                        <dt>V9</dt>
-                        <dd id="reg-v9">--</dd>
-                        <dt>VA</dt>
-                        <dd id="reg-va">--</dd>
-                        <dt>VB</dt>
-                        <dd id="reg-vb">--</dd>
-                        <dt>VC</dt>
-                        <dd id="reg-vc">--</dd>
-                        <dt>VD</dt>
-                        <dd id="reg-vd">--</dd>
-                        <dt>VE</dt>
-                        <dd id="reg-ve">--</dd>
-                        <dt>VF</dt>
-                        <dd id="reg-vf">--</dd>
-                    </dl>
-                    <dl>
-                        <dt>I</dt>
-                        <dd id="reg-i">---</dd>
-                        <dt>PC</dt>
-                        <dd id="reg-pc">---</dd>
-                        <dt>SP</dt>
-                        <dd id="reg-sp">--</dd>
-                        <dt>DT</dt>
-                        <dd id="reg-dt">--</dd>
-                        <dt>ST</dt>
-                        <dd id="reg-st">--</dd>
-                    </dl>
-                </div>
-            </section>
+      <section class="tile cpu" aria-labelledby="cpu-title">
+        <h2 id="cpu-title">CPU</h2>
+        <div class="tile-body">
+          <dl>
+            <dt>V0</dt>
+            <dd id="reg-v0">--</dd>
+            <dt>V1</dt>
+            <dd id="reg-v1">--</dd>
+            <dt>V2</dt>
+            <dd id="reg-v2">--</dd>
+            <dt>V3</dt>
+            <dd id="reg-v3">--</dd>
+            <dt>V4</dt>
+            <dd id="reg-v4">--</dd>
+            <dt>V5</dt>
+            <dd id="reg-v5">--</dd>
+            <dt>V6</dt>
+            <dd id="reg-v6">--</dd>
+            <dt>V7</dt>
+            <dd id="reg-v7">--</dd>
+            <dt>V8</dt>
+            <dd id="reg-v8">--</dd>
+            <dt>V9</dt>
+            <dd id="reg-v9">--</dd>
+            <dt>VA</dt>
+            <dd id="reg-va">--</dd>
+            <dt>VB</dt>
+            <dd id="reg-vb">--</dd>
+            <dt>VC</dt>
+            <dd id="reg-vc">--</dd>
+            <dt>VD</dt>
+            <dd id="reg-vd">--</dd>
+            <dt>VE</dt>
+            <dd id="reg-ve">--</dd>
+            <dt>VF</dt>
+            <dd id="reg-vf">--</dd>
+          </dl>
+          <dl>
+            <dt>I</dt>
+            <dd id="reg-i">---</dd>
+            <dt>PC</dt>
+            <dd id="reg-pc">---</dd>
+            <dt>SP</dt>
+            <dd id="reg-sp">--</dd>
+            <dt>DT</dt>
+            <dd id="reg-dt">--</dd>
+            <dt>ST</dt>
+            <dd id="reg-st">--</dd>
+          </dl>
+        </div>
+      </section>
 
-            <section class="tile stack" aria-labelledby="stack-title">
-                <h2 id="stack-title">Stack</h2>
-                <div class="tile-body">
-                    <ol id="stack"></ol>
-                </div>
-            </section>
+      <section class="tile stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Stack</h2>
+        <div class="tile-body">
+          <ol id="stack"></ol>
+        </div>
+      </section>
 
-            <section class="tile keypad" aria-labelledby="keypad-title">
-                <h2 id="keypad-title">Keypad</h2>
-                <!-- Each key is named by its CHIP-8 key. The small letter is the
+      <section class="tile keypad" aria-labelledby="keypad-title">
+        <h2 id="keypad-title">Keypad</h2>
+        <!-- Each key is named by its CHIP-8 key. The small letter is the
                      keyboard key that also presses it, which aria-keyshortcuts
                      gives to screen readers instead. -->
-                <div class="tile-body">
-                    <button type="button" data-key="1" aria-keyshortcuts="1">
-                        1<small aria-hidden="true">1</small>
-                    </button>
-                    <button type="button" data-key="2" aria-keyshortcuts="2">
-                        2<small aria-hidden="true">2</small>
-                    </button>
-                    <button type="button" data-key="3" aria-keyshortcuts="3">
-                        3<small aria-hidden="true">3</small>
-                    </button>
-                    <button type="button" data-key="C" aria-keyshortcuts="4">
-                        C<small aria-hidden="true">4</small>
-                    </button>
-                    <button type="button" data-key="4" aria-keyshortcuts="Q">
-                        4<small aria-hidden="true">Q</small>
-                    </button>
-                    <button type="button" data-key="5" aria-keyshortcuts="W">
-                        5<small aria-hidden="true">W</small>
-                    </button>
-                    <button type="button" data-key="6" aria-keyshortcuts="E">
-                        6<small aria-hidden="true">E</small>
-                    </button>
-                    <button type="button" data-key="D" aria-keyshortcuts="R">
-                        D<small aria-hidden="true">R</small>
-                    </button>
-                    <button type="button" data-key="7" aria-keyshortcuts="A">
-                        7<small aria-hidden="true">A</small>
-                    </button>
-                    <button type="button" data-key="8" aria-keyshortcuts="S">
-                        8<small aria-hidden="true">S</small>
-                    </button>
-                    <button type="button" data-key="9" aria-keyshortcuts="D">
-                        9<small aria-hidden="true">D</small>
-                    </button>
-                    <button type="button" data-key="E" aria-keyshortcuts="F">
-                        E<small aria-hidden="true">F</small>
-                    </button>
-                    <button type="button" data-key="A" aria-keyshortcuts="Z">
-                        A<small aria-hidden="true">Z</small>
-                    </button>
-                    <button type="button" data-key="0" aria-keyshortcuts="X">
-                        0<small aria-hidden="true">X</small>
-                    </button>
-                    <button type="button" data-key="B" aria-keyshortcuts="C">
-                        B<small aria-hidden="true">C</small>
-                    </button>
-                    <button type="button" data-key="F" aria-keyshortcuts="V">
-                        F<small aria-hidden="true">V</small>
-                    </button>
-                </div>
-            </section>
+        <div class="tile-body">
+          <button type="button" data-key="1" aria-keyshortcuts="1">
+            1<small aria-hidden="true">1</small>
+          </button>
+          <button type="button" data-key="2" aria-keyshortcuts="2">
+            2<small aria-hidden="true">2</small>
+          </button>
+          <button type="button" data-key="3" aria-keyshortcuts="3">
+            3<small aria-hidden="true">3</small>
+          </button>
+          <button type="button" data-key="C" aria-keyshortcuts="4">
+            C<small aria-hidden="true">4</small>
+          </button>
+          <button type="button" data-key="4" aria-keyshortcuts="Q">
+            4<small aria-hidden="true">Q</small>
+          </button>
+          <button type="button" data-key="5" aria-keyshortcuts="W">
+            5<small aria-hidden="true">W</small>
+          </button>
+          <button type="button" data-key="6" aria-keyshortcuts="E">
+            6<small aria-hidden="true">E</small>
+          </button>
+          <button type="button" data-key="D" aria-keyshortcuts="R">
+            D<small aria-hidden="true">R</small>
+          </button>
+          <button type="button" data-key="7" aria-keyshortcuts="A">
+            7<small aria-hidden="true">A</small>
+          </button>
+          <button type="button" data-key="8" aria-keyshortcuts="S">
+            8<small aria-hidden="true">S</small>
+          </button>
+          <button type="button" data-key="9" aria-keyshortcuts="D">
+            9<small aria-hidden="true">D</small>
+          </button>
+          <button type="button" data-key="E" aria-keyshortcuts="F">
+            E<small aria-hidden="true">F</small>
+          </button>
+          <button type="button" data-key="A" aria-keyshortcuts="Z">
+            A<small aria-hidden="true">Z</small>
+          </button>
+          <button type="button" data-key="0" aria-keyshortcuts="X">
+            0<small aria-hidden="true">X</small>
+          </button>
+          <button type="button" data-key="B" aria-keyshortcuts="C">
+            B<small aria-hidden="true">C</small>
+          </button>
+          <button type="button" data-key="F" aria-keyshortcuts="V">
+            F<small aria-hidden="true">V</small>
+          </button>
+        </div>
+      </section>
 
-            <section class="tile game" aria-labelledby="game-title">
-                <h2 id="game-title">Game</h2>
-                <div class="tile-body">
-                    <p id="about">Choose a game or open a ROM.</p>
-                    <p id="game-controls"></p>
-                </div>
-            </section>
+      <section class="tile game" aria-labelledby="game-title">
+        <h2 id="game-title">Game</h2>
+        <div class="tile-body">
+          <p id="about">Choose a game or open a ROM.</p>
+          <p id="game-controls"></p>
+        </div>
+      </section>
 
-            <section
-                class="tile instructions"
-                aria-labelledby="instructions-title"
-            >
-                <h2 id="instructions-title">Instructions</h2>
-                <div class="tile-body">
-                    <ol id="instructions"></ol>
-                </div>
-            </section>
+      <section class="tile instructions" aria-labelledby="instructions-title">
+        <h2 id="instructions-title">Instructions</h2>
+        <div class="tile-body">
+          <ol id="instructions"></ol>
+        </div>
+      </section>
 
-            <section class="tile memory" aria-labelledby="memory-title">
-                <h2 id="memory-title">Memory</h2>
-                <div class="tile-body">
-                    <div id="memory"></div>
-                </div>
-            </section>
-        </main>
+      <section class="tile memory" aria-labelledby="memory-title">
+        <h2 id="memory-title">Memory</h2>
+        <div class="tile-body">
+          <div id="memory"></div>
+        </div>
+      </section>
+    </main>
 
-        <script type="module" src="main.js"></script>
-    </body>
+    <script type="module" src="main.js"></script>
+  </body>
 </html>
