@@ -329,8 +329,11 @@ function loadRom(bytes, game = null) {
   const error = m._chip8_load_rom(machine, rom, bytes.length);
   m._free(rom);
 
+  // A ROM that is too large is not loaded, so there is nothing to run.
   if (error !== 0) {
-    halt(error);
+    currentRom = null;
+    status.textContent = ERRORS[error];
+    setPaused(true);
     return;
   }
   status.textContent = "";
