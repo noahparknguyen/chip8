@@ -4,6 +4,7 @@
     "title": "1D Cellular Automata",
     "authors": ["SharpenedSpoon"],
     "description": "An implementation of 1D Cellular Automata.",
+    "controls": "A demo to watch, with no keys to press. It draws the pattern each rule makes, one rule after another.",
     "stepsPerFrame": 1000,
     "quirks": {
       "vf_reset": false,
@@ -19,6 +20,7 @@
     "title": "8CE Attourny - Disc 1",
     "authors": ["SystemLogoff"],
     "description": "Exciting court battles in Chip8! Disc 1/3 of an exciting multi-tape game.",
+    "controls": "Any key except 3 clicks on to the next line. Disc one of a courtroom drama.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -34,6 +36,7 @@
     "title": "8CE Attourny - Disc 2",
     "authors": ["SystemLogoff"],
     "description": "Exciting court battles in Chip8! Disc 2/3 of an exciting multi-tape game.",
+    "controls": "Any key except 3 clicks on to the next line. In court, key 5 moves on, key 4 presses the witness, and key 6 opens the evidence. There, keys 7 and 9 choose and key 6 presents.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -97,6 +100,7 @@
     "title": "Carbon8",
     "authors": ["Chromatophore"],
     "description": "A period correct movie tie in game for a popular 1980s franchise.",
+    "controls": "Keys 4 and 7 turn the vent up and down, keys 9 and 8 the carbonite, and keys D and E the filler. Match both target temperatures at the moment the slab is complete.",
     "stepsPerFrame": 15,
     "quirks": {
       "vf_reset": false,
@@ -112,6 +116,7 @@
     "title": "Cave Explorer",
     "authors": ["JohnEarnest"],
     "description": "Do you have what it takes to be a Cave Explorer?",
+    "controls": "Keys 5 7 8 9 walk around the overworld. In the caves, keys 7 and 9 walk, key 6 picks up or drops a crate, and key 4 restarts the level.",
     "stepsPerFrame": 20,
     "quirks": {
       "vf_reset": false,
@@ -143,6 +148,7 @@
     "title": "ChipWar",
     "authors": ["JohnEarnest"],
     "description": "A (loose) adaptation of the classic DiceWars.",
+    "controls": "You are white. Keys 5 7 8 9 move the cursor and key 6 picks a territory, then the same keys aim and launch the attack. Key 4 cancels, or ends your turn.",
     "stepsPerFrame": 15,
     "quirks": {
       "vf_reset": false,
@@ -206,6 +212,7 @@
     "title": "Fuse",
     "authors": ["JohnEarnest"],
     "description": "A minimalist reinterpretation of the classic Pipe Dream.",
+    "controls": "Any key starts it. Keys 5 7 8 9 move the piece, and key 6 lays it down. Keep the line ahead of the burning fuse.",
     "stepsPerFrame": 15,
     "quirks": {
       "vf_reset": false,
@@ -253,6 +260,7 @@
     "title": "Horse World Online",
     "authors": ["TomRintjema"],
     "description": "An online horse breeding game.",
+    "controls": "Hold key A to breed a horse.",
     "stepsPerFrame": 30,
     "quirks": {
       "vf_reset": false,
@@ -284,6 +292,7 @@
     "title": "Masquer8",
     "authors": ["Chromatophore"],
     "description": "Cuttlefish pattern matching game for chip8.",
+    "controls": "Keys 1 2 3 C change your lines, and key F tries to blend in before the shark reaches you. Later levels add keys 4 5 6 D, then keys 7 8 9 E and A 0 B.",
     "stepsPerFrame": 15,
     "quirks": {
       "vf_reset": false,
@@ -299,6 +308,7 @@
     "title": "Mastermind",
     "authors": ["WilliamDonnelly"],
     "description": "The classic puzzle game of deduction.",
+    "controls": "Key 8 skips the rules, and key C brings them back. Keys 5 and 8 choose a row, keys 7 and 9 change its symbol, and key F submits the guess.",
     "stepsPerFrame": 20,
     "quirks": {
       "vf_reset": false,
@@ -314,6 +324,7 @@
     "title": "Mato8",
     "authors": ["nortti"],
     "description": "Snake game (matopeli in Finnish)",
+    "controls": "Keys 2 4 6 8 steer the snake up, left, right, and down.",
     "stepsPerFrame": 20,
     "quirks": {
       "vf_reset": false,
@@ -345,6 +356,7 @@
     "title": "Octo Rancher",
     "authors": ["SystemLogoff"],
     "description": "Train monsters and become a real ranching champion. Read the manual at https://systemlogoff.com/share/Octo-Rancher-Manual.pdf",
+    "controls": "Keys 5 7 8 9 draw a monster and move through the menus. Key 6 confirms.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -542,6 +554,7 @@
     "title": "Pet Dog",
     "authors": ["SystemLogoff"],
     "description": "Undertale fangame made in Chip8.",
+    "controls": "Any key pets the dog.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -573,6 +586,7 @@
     "title": "Pumpkin \"Dreess\" Up",
     "authors": ["SystemLogoff"],
     "description": "Classic Adobe Flash games, now in Chip8.",
+    "controls": "Any key starts it. Key 0 changes the eyes, key B the mouth, and key A the extras.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -588,6 +602,7 @@
     "title": "RPS",
     "authors": ["SystemLogoff"],
     "description": "Classic \"Rock Paper Scissors\" game for the Chip8.",
+    "controls": "Any key starts it. Key A plays rock, key 0 paper, and key B scissors.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -635,6 +650,7 @@
     "title": "Space Racer",
     "authors": ["WilliamDonnelly"],
     "description": "Based on the classic 2-player 'Space Race' video game.",
+    "controls": "Keys 4 and 7 fly the left ship up and down, and keys D and E the right. Key 4 also skips the instructions. A two player race.",
     "stepsPerFrame": 20,
     "quirks": {
       "vf_reset": false,
@@ -666,6 +682,7 @@
     "title": "Spock Paper Scissors",
     "authors": ["fontz"],
     "description": "Intergalactic Rock Paper Scissors.",
+    "controls": "Key 7 plays rock, key 8 paper, key 9 scissors, key A lizard, and key 0 Spock.",
     "stepsPerFrame": 15,
     "quirks": {
       "vf_reset": false,
@@ -729,6 +746,7 @@
     "title": "TOMB STON TIPP",
     "authors": ["TomRintjema"],
     "description": "Take turns pressing buttons to see who wins.",
+    "controls": "The sixteen keys are the tombstones, laid out just as they sit on the keypad. Whoever finds the zombie wins the round.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -744,6 +762,7 @@
     "title": "WDL",
     "authors": ["JohnEarnest"],
     "description": "That word game, but shorter.",
+    "controls": "Keys 5 7 8 9 move around the letters, key 6 picks one, and key 4 deletes. Pick the enter key to submit a guess.",
     "stepsPerFrame": 15,
     "quirks": {
       "vf_reset": true,
