@@ -64,44 +64,44 @@ async function load(url) {
 
 // games.json comes from the CHIP-8 Community Archive, with the speed and
 // quirks each game was made for.
-let m;
+let wasm;
 let games;
 try {
-  m = await createChip8();
+  wasm = await createChip8();
   games = await (await load("games.json")).json();
 } catch (error) {
   status.textContent = "could not load the emulator";
   throw error;
 }
 
-const machine = m._web_machine();
-const machineSize = m._web_machine_size();
+const machine = wasm._web_machine();
+const machineSize = wasm._web_machine_size();
 
 // Views into the machine. They read its memory in place, so they always
 // show the current values.
 function view(Type, address, length) {
-  return new Type(m.HEAPU8.buffer, address, length);
+  return new Type(wasm.HEAPU8.buffer, address, length);
 }
-const memory = view(Uint8Array, m._web_memory(), MEMORY_SIZE);
-const registers = view(Uint8Array, m._web_registers(), 16);
-const indexRegister = view(Uint16Array, m._web_i(), 1);
-const pc = view(Uint16Array, m._web_pc(), 1);
-const stack = view(Uint16Array, m._web_stack(), 16);
-const sp = view(Uint8Array, m._web_sp(), 1);
-const delayTimer = view(Uint8Array, m._web_delay_timer(), 1);
-const soundTimer = view(Uint8Array, m._web_sound_timer(), 1);
-const display = view(Uint8Array, m._web_display(), WIDTH * HEIGHT);
-const keys = view(Uint8Array, m._web_keys(), 16);
+const memory = view(Uint8Array, wasm._web_memory(), MEMORY_SIZE);
+const registers = view(Uint8Array, wasm._web_registers(), 16);
+const indexRegister = view(Uint16Array, wasm._web_i(), 1);
+const pc = view(Uint16Array, wasm._web_pc(), 1);
+const stack = view(Uint16Array, wasm._web_stack(), 16);
+const sp = view(Uint8Array, wasm._web_sp(), 1);
+const delayTimer = view(Uint8Array, wasm._web_delay_timer(), 1);
+const soundTimer = view(Uint8Array, wasm._web_sound_timer(), 1);
+const display = view(Uint8Array, wasm._web_display(), WIDTH * HEIGHT);
+const keys = view(Uint8Array, wasm._web_keys(), 16);
 
 // Space for the disassembler's text, reserved once.
 const TEXT_SIZE = 32;
-const text = m._malloc(TEXT_SIZE);
+const text = wasm._malloc(TEXT_SIZE);
 const decoder = new TextDecoder();
 
 function disassemble(opcode) {
-  m._chip8_disassemble(opcode, text, TEXT_SIZE);
-  const end = m.HEAPU8.indexOf(0, text);
-  return decoder.decode(m.HEAPU8.subarray(text, end));
+  wasm._chip8_disassemble(opcode, text, TEXT_SIZE);
+  const end = wasm.HEAPU8.indexOf(0, text);
+  return decoder.decode(wasm.HEAPU8.subarray(text, end));
 }
 
 function hex(value, digits) {
@@ -225,7 +225,7 @@ let historyCount = 0;
 function saveSnapshot() {
   const slot = (historyStart + historyCount) % HISTORY_LENGTH;
   history.set(
-    m.HEAPU8.subarray(machine, machine + machineSize),
+    wasm.HEAPU8.subarray(machine, machine + machineSize),
     slot * machineSize,
   );
   historySteps[slot] = stepInFrame;
@@ -245,7 +245,7 @@ function restoreSnapshot() {
   const held = keys.slice();
   historyCount--;
   const slot = (historyStart + historyCount) % HISTORY_LENGTH;
-  m.HEAPU8.set(
+  wasm.HEAPU8.set(
     history.subarray(slot * machineSize, (slot + 1) * machineSize),
     machine,
   );
@@ -301,7 +301,7 @@ function applyQuirks() {
   const game = currentRom?.game;
   if (quirkList.value === "game" && game) {
     const q = game.quirks;
-    m._web_set_quirks(
+    wasm._web_set_quirks(
       q.vf_reset,
       q.memory_increment,
       q.display_wait,
@@ -310,24 +310,24 @@ function applyQuirks() {
       q.jump_vx,
     );
   } else {
-    m._web_set_platform(Number(quirkList.value));
+    wasm._web_set_platform(Number(quirkList.value));
   }
 }
 
 function loadRom(bytes, game = null) {
   currentRom = { bytes, game };
-  m._chip8_init(machine);
-  m._chip8_seed(machine, crypto.getRandomValues(new Uint32Array(1))[0]);
+  wasm._chip8_init(machine);
+  wasm._chip8_seed(machine, crypto.getRandomValues(new Uint32Array(1))[0]);
   applyQuirks();
   stepsPerFrame = game ? game.stepsPerFrame : DEFAULT_STEPS_PER_FRAME;
   stepInFrame = 0;
   historyCount = 0;
 
   // The ROM is copied into the module's memory, so that C can read it.
-  const rom = m._malloc(bytes.length);
-  m.HEAPU8.set(bytes, rom);
-  const error = m._chip8_load_rom(machine, rom, bytes.length);
-  m._free(rom);
+  const rom = wasm._malloc(bytes.length);
+  wasm.HEAPU8.set(bytes, rom);
+  const error = wasm._chip8_load_rom(machine, rom, bytes.length);
+  wasm._free(rom);
 
   // A ROM that is too large is not loaded, so there is nothing to run.
   if (error !== 0) {
@@ -366,14 +366,14 @@ function halt(error) {
 // instructions, so stepping by hand keeps the same rhythm as running.
 function stepOnce() {
   saveSnapshot();
-  const error = m._chip8_step(machine);
+  const error = wasm._chip8_step(machine);
   if (error !== 0) {
     halt(error);
     return false;
   }
   stepInFrame++;
   if (stepInFrame >= stepsPerFrame) {
-    m._chip8_tick(machine);
+    wasm._chip8_tick(machine);
     stepInFrame = 0;
   }
   return true;
@@ -691,7 +691,7 @@ document.addEventListener("visibilitychange", () => {
 // --- Keys ---
 
 function setKey(key, pressed) {
-  m._chip8_set_key(machine, key, pressed);
+  wasm._chip8_set_key(machine, key, pressed);
   renderKeypad();
 }
 
@@ -721,7 +721,7 @@ document.addEventListener("keyup", (event) => {
 // key lets go when the page loses focus.
 window.addEventListener("blur", () => {
   keyButtons.forEach((_, key) => {
-    m._chip8_set_key(machine, key, false);
+    wasm._chip8_set_key(machine, key, false);
   });
   renderKeypad();
 });
@@ -755,7 +755,7 @@ keyButtons.forEach((button, key) => {
 
 // The font is in memory from the start, so the tiles have something
 // to show before a ROM is chosen.
-m._chip8_init(machine);
+wasm._chip8_init(machine);
 // The list shows the palette the page opened with. A saved name that no
 // longer exists selects nothing, so the list falls back to the first.
 paletteList.value = document.documentElement.dataset.palette ?? "endgame";
