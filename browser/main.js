@@ -695,8 +695,10 @@ function setKey(key, pressed) {
 // A focused list would take a game key as typing: S would jump to the
 // next game starting with S. So a game key moves focus off the list
 // and goes to the game instead. Arrow keys still move through the list.
+// Shortcuts such as Ctrl+R are left to the browser.
 document.addEventListener("keydown", (event) => {
-  if (!(event.code in KEYS)) {
+  const isShortcut = event.ctrlKey || event.altKey || event.metaKey;
+  if (isShortcut || !(event.code in KEYS)) {
     return;
   }
   if (event.target instanceof HTMLSelectElement) {
