@@ -7,7 +7,7 @@
 
 CC := gcc
 
-# Keep the -std, -W and -I flags in sync with compile_flags.txt, which tells the editor how to check the code.
+# Keep the -std, -W, and -I flags in sync with compile_flags.txt, which tells the editor how to check the code.
 CPPFLAGS := -Isrc
 CFLAGS := -std=gnu23 -Wall -Wextra -Wpedantic -g -O0 -fno-omit-frame-pointer -fsanitize=address,undefined
 LDFLAGS := -fsanitize=address,undefined

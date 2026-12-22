@@ -27,7 +27,7 @@ enum chip8_error {
 // Behaviours that differ between CHIP-8 interpreters. Each flag is true when
 // the quirk is active.
 struct chip8_quirks {
-  bool vf_reset;         // 8XY1, 8XY2 and 8XY3 set VF to 0.
+  bool vf_reset;         // 8XY1, 8XY2, and 8XY3 set VF to 0.
   bool memory_increment; // FX55 and FX65 add X + 1 to I.
   bool display_wait;     // DXYN waits for the next frame before drawing.
   bool clipping;         // DXYN clips sprites at the screen edge, not wraps.

@@ -62,9 +62,9 @@ async function load(url) {
   return response;
 }
 
-// games.json comes from the CHIP-8 Community Archive, with the speed and
-// quirks each game was made for.
 let wasm;
+// The games come from the CHIP-8 Community Archive, with the speed and
+// quirks each one was made for.
 let games;
 try {
   wasm = await createChip8();
@@ -176,7 +176,7 @@ function showProgramStart() {
 }
 
 // While running, the memory tile keeps the bytes at I in view: the data
-// the program reads, writes and draws. The instruction tile already
+// the program reads, writes, and draws. The instruction tile already
 // shows the bytes at PC. When paused, it stays where it is, so it can be
 // scrolled.
 function followIndex() {
@@ -256,7 +256,7 @@ function restoreSnapshot() {
 
 // --- Sound ---
 
-// Browsers only start sound during a click, tap or key press, so this
+// Browsers only start sound during a click, tap, or key press, so this
 // runs on each one. The first creates the tone, and later ones wake it
 // if the browser suspended it. The tone plays all the time, and the
 // volume turns it on and off: an oscillator can only start once.
@@ -390,7 +390,7 @@ function runFrame() {
 }
 
 // requestAnimationFrame follows the screen's refresh rate, which may be
-// 60, 120 or 144 Hz. Counting the time that has passed keeps the machine
+// 60, 120, or 144 Hz. Counting the time that has passed keeps the machine
 // at 60 frames a second on any screen.
 function frame(time) {
   if (paused) {
@@ -672,7 +672,7 @@ romInput.addEventListener("change", async () => {
   }
 });
 
-// The events browsers count as a click, tap or key press. Choosing from
+// The events browsers count as a click, tap, or key press. Choosing from
 // a list is not one of them. A mouse counts on pointerdown, and a finger
 // or pen on pointerup.
 // https://developer.mozilla.org/en-US/docs/Web/Security/User_activation

@@ -292,7 +292,7 @@ static void op_fx29(struct chip8 *c, struct opcode o) {
   c->i = CHIP8_FONT_START + 5 * digit;
 }
 
-// FX33: Store the decimal digits of VX at I, I + 1 and I + 2.
+// FX33: Store the decimal digits of VX at I, I + 1, and I + 2.
 static void op_fx33(struct chip8 *c, struct opcode o) {
   uint8_t v = c->registers[o.x];
   c->memory[(c->i + 0) & ADDRESS_MASK] = v / 100;       // hundreds
@@ -324,7 +324,7 @@ static void op_fx65(struct chip8 *c, struct opcode o) {
 
 // --- Decoding ---
 
-// Families 0, 8, E and F hold several instructions each.
+// Families 0, 8, E, and F hold several instructions each.
 
 static void decode_0(struct chip8 *c, struct opcode o) {
   switch (o.opcode) {
@@ -501,7 +501,7 @@ static uint16_t fetch(struct chip8 *c) {
 
 // --- Public API ---
 
-// Preset values come from the CHIP-8 database, Gulrak's opcode table and
+// Preset values come from the CHIP-8 database, Gulrak's opcode table, and
 // the Timendus test suite. Flags a preset leaves out are false.
 struct chip8_quirks chip8_quirks_for(enum chip8_platform platform) {
   switch (platform) {

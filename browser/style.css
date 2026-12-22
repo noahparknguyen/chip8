@@ -27,7 +27,7 @@
 
 :root[data-palette="obra-dinn"] {
   /* Obra Dinn - IBM 8503,
-       https://lospec.com/palette-list/obra-dinn-ibm-8503 */
+     https://lospec.com/palette-list/obra-dinn-ibm-8503 */
   --dark: #2e3037;
   --light: #ebe5ce;
 }
@@ -277,7 +277,7 @@ a:focus-visible,
   flex: 1;
 }
 
-/* The registers four to a row, then I, PC, SP, DT and ST on a row
+/* The registers four to a row, then I, PC, SP, DT, and ST on a row
    of their own. */
 .cpu dl {
   display: grid;
@@ -494,12 +494,12 @@ a:focus-visible,
   .layout {
     --board-width: 76;
     /* Just taller than the bottom row needs for the stack's 16 slots
-           and for the longest game text in the list. */
+       and for the longest game text in the list. */
     --board-height: 53.25;
 
     /* The keypad column is narrow enough that four rows of square
-           keys are no taller than the stack. CPU and stack are as wide
-           as their contents, and the game text takes the rest. */
+       keys are no taller than the stack. CPU and stack are as wide
+       as their contents, and the game text takes the rest. */
     grid-template-columns: auto auto 12.2em 1fr var(--side-width);
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
@@ -521,7 +521,7 @@ a:focus-visible,
   }
 
   /* Every control keeps its own width on one line, and the lists sit
-       at the right end. */
+     at the right end. */
   #game,
   .lists select {
     flex: none;
@@ -533,8 +533,8 @@ a:focus-visible,
   }
 
   /* The board is wide enough for every control on one line. The
-       display stops short of that width, so it is no taller than it
-       needs to be. The space beside it is the colour of unlit pixels. */
+     display stops short of that width, so it is no taller than it
+     needs to be. The space beside it is the colour of unlit pixels. */
   #screen {
     max-width: 56em;
   }
