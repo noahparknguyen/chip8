@@ -444,6 +444,10 @@ static void decode(struct chip8 *c, uint16_t raw) {
     op_4xnn(c, o);
     break;
   case 0x5:
+    if (o.n != 0x0) {
+      c->error = CHIP8_ERROR_UNKNOWN_OPCODE;
+      break;
+    }
     op_5xy0(c, o);
     break;
   case 0x6:
@@ -456,6 +460,10 @@ static void decode(struct chip8 *c, uint16_t raw) {
     decode_8(c, o);
     break;
   case 0x9:
+    if (o.n != 0x0) {
+      c->error = CHIP8_ERROR_UNKNOWN_OPCODE;
+      break;
+    }
     op_9xy0(c, o);
     break;
   case 0xA:

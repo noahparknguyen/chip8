@@ -36,8 +36,11 @@ void chip8_disassemble(uint16_t opcode, char *text, size_t size) {
     snprintf(text, size, "SNE V%X, 0x%02X", o.x, o.nn);
     return;
   case 0x5:
-    snprintf(text, size, "SE V%X, V%X", o.x, o.y);
-    return;
+    if (o.n == 0x0) {
+      snprintf(text, size, "SE V%X, V%X", o.x, o.y);
+      return;
+    }
+    break;
   case 0x6:
     snprintf(text, size, "LD V%X, 0x%02X", o.x, o.nn);
     return;
@@ -51,8 +54,11 @@ void chip8_disassemble(uint16_t opcode, char *text, size_t size) {
     }
     break;
   case 0x9:
-    snprintf(text, size, "SNE V%X, V%X", o.x, o.y);
-    return;
+    if (o.n == 0x0) {
+      snprintf(text, size, "SNE V%X, V%X", o.x, o.y);
+      return;
+    }
+    break;
   case 0xA:
     snprintf(text, size, "LD I, 0x%03X", o.nnn);
     return;
