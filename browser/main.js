@@ -236,7 +236,8 @@ function saveSnapshot() {
   }
 }
 
-// Keys held right now stay held, instead of taking the old state.
+// Keys held right now stay held, instead of taking the old state, and the
+// quirks stay as the list shows them.
 function restoreSnapshot() {
   if (historyCount === 0) {
     return;
@@ -250,6 +251,7 @@ function restoreSnapshot() {
   );
   stepInFrame = historySteps[slot];
   keys.set(held);
+  applyQuirks();
 }
 
 // --- Sound ---
