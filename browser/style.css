@@ -359,6 +359,8 @@ a:focus-visible,
 
 .game p {
   margin: 0;
+  /* A ROM's file name can be long, with no spaces to break at. */
+  overflow-wrap: anywhere;
 }
 
 /* Loading and errors sit at the right end of the display's title bar,

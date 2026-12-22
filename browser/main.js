@@ -658,7 +658,7 @@ romInput.addEventListener("change", async () => {
   const file = romInput.files[0];
   if (file) {
     gameList.value = "";
-    about.textContent = "";
+    about.textContent = file.name;
     gameControls.textContent = "";
     gameQuirks.hidden = true;
     if (quirkList.value === "game") {
