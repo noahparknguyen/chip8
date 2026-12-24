@@ -356,7 +356,7 @@
     "title": "Octo Rancher",
     "authors": ["SystemLogoff"],
     "description": "Train monsters and become a real ranching champion. Read the manual at https://systemlogoff.com/share/Octo-Rancher-Manual.pdf",
-    "controls": "Keys 5 7 8 9 draw a monster and move through the menus. Key 6 confirms.",
+    "controls": "Keys 5 7 8 9 draw a rune to summon a monster, and keys 5 and 8 move through the menus. Key 6 confirms.",
     "stepsPerFrame": 7,
     "quirks": {
       "vf_reset": false,
@@ -650,7 +650,7 @@
     "title": "Space Racer",
     "authors": ["WilliamDonnelly"],
     "description": "Based on the classic 2-player 'Space Race' video game.",
-    "controls": "Keys 4 and 7 fly the left ship up and down, and keys D and E the right. Key 4 also skips the instructions. A two player race.",
+    "controls": "Keys 4 and 7 fly the left ship up and down, and keys D and E the right. Key 4 also skips the instructions. A two-player race.",
     "stepsPerFrame": 20,
     "quirks": {
       "vf_reset": false,
