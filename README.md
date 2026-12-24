@@ -8,7 +8,7 @@ This was a fun personal project to help me get more familiar with C.
 
 ## Features
 
-- **Games:** a selection of games from the CHIP-8 Community Archive, each run with the speed and quirks it was made for. Any other ROM can be opened from a file.
+- **Games:** a selection of games from the Chip8 Community Archive, each run with the speed and quirks it was made for. Any other ROM can be opened from a file.
 - **Themes:** 1-bit colour palettes inspired by retro computers and games.
 - **Input:** an on-screen keypad, or the keyboard.
 - **Controls:** pause, step, step back, reset, and mute.
@@ -16,7 +16,7 @@ This was a fun personal project to help me get more familiar with C.
   - **CPU:** the registers V0 to VF, I, the program counter, the stack pointer, and the delay and sound timers.
   - **Stack:** the return addresses on the stack.
   - **Instructions:** the program in memory, disassembled and tracked by the program counter.
-  - **Memory:** the memory layout, tracked by the index register.
+  - **Memory:** the contents of memory, tracked by the index register.
 
 ## How it works
 
@@ -32,9 +32,9 @@ The emulator core is plain C with no input or output of its own. Emscripten comp
 | `make deploy` | Builds the site and publishes it to Cloudflare.                         |
 | `make clean`  | Deletes everything in `build/`.                                         |
 
-The terminal version needs GCC, and has no keypad input. The site needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html), installed with emsdk in `~/.local/share/emsdk`. Deploying needs pnpm, and `pnpm install` installs Wrangler.
+The terminal version needs GCC 14 or newer, and has no keypad input. The site needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html), installed with emsdk in `~/.local/share/emsdk`. Deploying needs pnpm, and `pnpm install` installs Wrangler.
 
-The share image, `browser/og.png`, the GitHub preview, `.github/social-preview.png`, and the icons are made from `browser/share.html`. Each is screenshotted at its exact size: 1200×630 for the share image, 1280×640 for GitHub, 32×32 for the icon in `favicon.ico`, and 180×180 for `apple-touch-icon.png`. `favicon.ico` holds the 32px PNG as it is, behind a 22-byte ICO header. The build leaves the page out. The GitHub preview is uploaded by hand, in the repository's settings under "Social preview".
+The share image (`browser/og.png`), the GitHub preview (`.github/social-preview.png`), and the icons are made from `browser/share.html`. Each is screenshotted at its exact size: 1200×630 for the share image, 1280×640 for GitHub, 32×32 for the icon in `favicon.ico`, and 180×180 for `apple-touch-icon.png`. `favicon.ico` holds the 32px PNG as it is, behind a 22-byte ICO header. The build leaves `share.html` out. The GitHub preview is uploaded by hand, in the repository's settings under "Social preview".
 
 ## Credits
 

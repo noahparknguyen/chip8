@@ -63,7 +63,7 @@ async function load(url) {
 }
 
 let wasm;
-// The games come from the CHIP-8 Community Archive, with the speed and
+// The games come from the Chip8 Community Archive, with the speed and
 // quirks each one was made for.
 let games;
 try {

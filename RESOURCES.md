@@ -31,7 +31,7 @@ Every resource used in the development of this project.
 ## WebAssembly
 
 - **[WebAssembly concepts](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts)** on MDN. Modules, memory, and instances.
-- **[Compiling a new C module to WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/C_to_Wasm)** on MDN. Compiling C to WebAssembly with Emscripten.
+- **[Compiling a new C/C++ module to WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/C_to_Wasm)** on MDN. Compiling C to WebAssembly with Emscripten.
 - **[Download and install](https://emscripten.org/docs/getting_started/downloads.html)** from the Emscripten docs. Installing Emscripten.
 - **[Interacting with code](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/Interacting-with-code.html)** from the Emscripten docs. Calling between C and JavaScript.
 - **[Emscripten runtime environment](https://emscripten.org/docs/porting/emscripten-runtime-environment.html)** from the Emscripten docs. How programs run in the browser, including the main loop.
@@ -77,6 +77,6 @@ Everyone whose work appears on the page or shaped it.
 - **[Prettier](https://prettier.io)**. Formats the pages, stylesheet, and scripts.
 - **[Zed](https://zed.dev)**. The editor.
 - **[Firefox](https://www.firefox.com)** and **[Playwright](https://playwright.dev)**. Testing the page, and screenshotting the share images.
-- **[The Open Graph protocol](https://ogp.me/)**, **[Cards markup](https://developer.x.com/cards/markup)** from X, and **[Customizing your repository's social media preview](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)** from GitHub. The share image tags, and the size of the GitHub preview.
+- **[The Open Graph protocol](https://ogp.me/)**, **[Cards markup](https://web.archive.org/web/20260201012312/https://developer.x.com/en/docs/x-for-websites/cards/overview/markup)** from X, as saved by the Internet Archive, and **[Customizing your repository's social media preview](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)** from GitHub. The share image tags, and the size of the GitHub preview.
 - **[How to Favicon in 2026](https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs)** by Andrey Sitnik at Evil Martians. The three icon files and their link tags.
 - **[Icons](<https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10)>)** by John Hornick at Microsoft, and **[Decoding Windows Vista Icons with WIC](https://learn.microsoft.com/en-us/archive/msdn-magazine/2008/june/windows-with-c-decoding-windows-vista-icons-with-wic)** by Kenny Kerr. The layout of the ICO file, and the PNG inside it.
